@@ -1,0 +1,1616 @@
+openapi: 3.0.3
+info:
+  title: RefineryGuard Core API
+  version: 1.0.0
+  description: >-
+    Contrato público para la aplicación Web. Web llama únicamente a Core; Core
+    autentica, autoriza y conserva la autoridad sobre inventario y workflow.
+    El contrato define la integración prevista y no afirma que todas las rutas
+    estén implementadas en el scaffold actual.
+servers:
+  - url: /api/v1
+    description: Same-origin detrás del proxy de entrada
+tags:
+  - name: Session
+  - name: Dashboard
+  - name: Materials
+  - name: Suppliers
+  - name: Plans
+  - name: Analyses
+  - name: Recommendations
+  - name: Procurement
+  - name: Inventory
+  - name: Assistant
+security:
+  - sessionCookie: []
+paths:
+  /healthz:
+    servers:
+      - url: /
+    get:
+      tags: [Session]
+      operationId: getHealth
+      security: []
+      summary: Confirma que el proceso Core responde
+      responses:
+        '200':
+          description: Proceso activo; no garantiza disponibilidad de dependencias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /readyz:
+    servers:
+      - url: /
+    get:
+      tags: [Session]
+      operationId: getReadiness
+      security: []
+      summary: Confirma que Core puede atender solicitudes
+      responses:
+        '200':
+          description: API y dependencias listas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Readiness'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /me:
+    get:
+      tags: [Session]
+      operationId: getCurrentUser
+      summary: Sesión, rol, permisos y token CSRF para formularios
+      responses:
+        '200':
+          description: Sesión autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboard
+      summary: Indicadores del corte actual
+      responses:
+        '200':
+          description: Indicadores con fecha, moneda y denominadores explícitos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /materials:
+    get:
+      tags: [Materials]
+      operationId: listMaterials
+      summary: Lista paginada de materiales
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: class
+          in: query
+          description: Filtro por clase ABC/DE
+          schema:
+            $ref: '#/components/schemas/MaterialClass'
+        - name: q
+          in: query
+          description: Búsqueda por código o descripción
+          schema:
+            type: string
+            maxLength: 120
+      responses:
+        '200':
+          description: Página de materiales
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /materials/{code}:
+    get:
+      tags: [Materials]
+      operationId: getMaterial
+      summary: Detalle, política, saldo, historia y órdenes abiertas
+      parameters:
+        - $ref: '#/components/parameters/MaterialCode'
+      responses:
+        '200':
+          description: Detalle autorizado del material
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /suppliers:
+    get:
+      tags: [Suppliers]
+      operationId: listSuppliers
+      summary: Lista paginada de proveedores homologados
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+      responses:
+        '200':
+          description: Página de proveedores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /plans:
+    get:
+      tags: [Plans]
+      operationId: listPlans
+      summary: Lista planes de mantenimiento y necesidades D/E
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/PlanStatus'
+          style: form
+          explode: true
+      responses:
+        '200':
+          description: Página de planes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Plans]
+      operationId: createPlan
+      summary: Crea un plan con sus necesidades de materiales
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePlanRequest'
+      responses:
+        '201':
+          description: Plan creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /plans/{planId}:
+    patch:
+      tags: [Plans]
+      operationId: updatePlan
+      summary: Modifica fechas, estado o cantidades con control de versión
+      parameters:
+        - $ref: '#/components/parameters/PlanId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlanRequest'
+      responses:
+        '200':
+          description: Plan actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /analyses:
+    post:
+      tags: [Analyses]
+      operationId: startAnalysis
+      summary: Encola análisis de materiales usando un snapshot autorizado
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartAnalysisRequest'
+      responses:
+        '202':
+          description: Trabajo encolado; consultar el job hasta estado terminal
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptedJob'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /jobs/{jobId}:
+    get:
+      tags: [Analyses]
+      operationId: getJob
+      summary: Consulta estado y resultado de un análisis
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Estado del job; el resultado aparece al completarse
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /recommendations:
+    get:
+      tags: [Recommendations]
+      operationId: listRecommendations
+      summary: Lista propuestas filtrables por estado, prioridad y clase
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/RecommendationStatus'
+          style: form
+          explode: true
+        - name: priority
+          in: query
+          schema:
+            $ref: '#/components/schemas/Priority'
+        - name: class
+          in: query
+          schema:
+            $ref: '#/components/schemas/MaterialClass'
+      responses:
+        '200':
+          description: Página de recomendaciones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /recommendations/{recommendationId}:
+    get:
+      tags: [Recommendations]
+      operationId: getRecommendation
+      summary: Detalle de propuesta, evidencia y estado de aprobación
+      parameters:
+        - $ref: '#/components/parameters/RecommendationId'
+      responses:
+        '200':
+          description: Recomendación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /recommendations/{recommendationId}/validate:
+    post:
+      tags: [Recommendations]
+      operationId: validateRecommendation
+      summary: Registra validación técnica cuando es requerida
+      parameters:
+        - $ref: '#/components/parameters/RecommendationId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowDecision'
+      responses:
+        '200':
+          description: Recomendación validada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /recommendations/{recommendationId}/approve:
+    post:
+      tags: [Recommendations]
+      operationId: approveRecommendation
+      summary: Aprueba según rol, estado y versión vigentes
+      parameters:
+        - $ref: '#/components/parameters/RecommendationId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowDecision'
+      responses:
+        '200':
+          description: Aprobación registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /recommendations/{recommendationId}/reject:
+    post:
+      tags: [Recommendations]
+      operationId: rejectRecommendation
+      summary: Rechaza una propuesta con motivo obligatorio
+      parameters:
+        - $ref: '#/components/parameters/RecommendationId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowDecision'
+      responses:
+        '200':
+          description: Rechazo registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /purchase-orders:
+    get:
+      tags: [Procurement]
+      operationId: listPurchaseOrders
+      summary: Lista órdenes de compra y sus hitos
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/PurchaseOrderStatus'
+          style: form
+          explode: true
+      responses:
+        '200':
+          description: Página de órdenes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Procurement]
+      operationId: createPurchaseOrder
+      summary: Registra una orden emitida fuera del sistema
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePurchaseOrderRequest'
+      responses:
+        '201':
+          description: Orden registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /purchase-orders/{purchaseOrderId}/events:
+    post:
+      tags: [Procurement]
+      operationId: addPurchaseOrderEvent
+      summary: Agrega promesa revisada, retraso o recepción
+      parameters:
+        - $ref: '#/components/parameters/PurchaseOrderId'
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderEventRequest'
+      responses:
+        '201':
+          description: Evento registrado; la respuesta incluye el saldo resultante
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrderEvent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /inventory/movements:
+    post:
+      tags: [Inventory]
+      operationId: createInventoryMovement
+      summary: Registra recepción, consumo o ajuste autorizado
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInventoryMovementRequest'
+      responses:
+        '201':
+          description: Movimiento registrado con saldo posterior
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryMovement'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /assistant/chat:
+    post:
+      tags: [Assistant]
+      operationId: askAssistant
+      summary: Consulta asistida con contexto autorizado por Core
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantChatRequest'
+      responses:
+        '200':
+          description: Respuesta con referencias a evidencia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantChatResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: rg_session
+      description: Cookie HttpOnly/Secure/SameSite gestionada por el BFF de Core.
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    MaterialCode:
+      name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 80
+    PlanId:
+      name: planId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 80
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RecommendationId:
+      name: recommendationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PurchaseOrderId:
+      name: purchaseOrderId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 80
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Token obtenido en `GET /me`; obligatorio en escrituras con cookie de sesión.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 512
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clave única por intención de escritura; repetirla devuelve el resultado original.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  responses:
+    Unauthorized:
+      description: Sesión ausente o vencida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: El rol no puede realizar esta acción sobre el recurso
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Recurso no encontrado o no visible para el usuario
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Versión obsoleta o transición no permitida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ValidationError:
+      description: Solicitud inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ServiceUnavailable:
+      description: Dependencia necesaria no disponible
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    Health:
+      type: object
+      required: [status, service, mode]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+          example: refineryguard-core
+        mode:
+          type: string
+          example: scaffold
+    Readiness:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready]
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [ok, unavailable]
+    CurrentUser:
+      type: object
+      required: [user_id, display_name, role, permissions, csrf_token]
+      properties:
+        user_id:
+          type: string
+        display_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        permissions:
+          type: array
+          items:
+            type: string
+        csrf_token:
+          type: string
+          minLength: 16
+    Role:
+      type: string
+      enum: [ADMIN, ADIN, ENGINEERING, PROCUREMENT, WAREHOUSE, MAINTENANCE, MANAGER, AUDITOR]
+    Dashboard:
+      type: object
+      required: [as_of, updated_at, currency, capital_cop, service_by_class, critical_shortages_material_months, overdue_purchase_orders, open_purchase_orders, plans_at_risk]
+      properties:
+        as_of:
+          type: string
+          format: date
+        updated_at:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          enum: [COP]
+        capital_cop:
+          type: integer
+          minimum: 0
+        service_by_class:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassService'
+        critical_shortages_material_months:
+          type: integer
+          minimum: 0
+        overdue_purchase_orders:
+          type: integer
+          minimum: 0
+        open_purchase_orders:
+          type: integer
+          minimum: 0
+        plans_at_risk:
+          type: integer
+          minimum: 0
+    ClassService:
+      type: object
+      required: [class, service, materials_count]
+      properties:
+        class:
+          $ref: '#/components/schemas/MaterialClass'
+        service:
+          type: number
+          minimum: 0
+          maximum: 1
+          nullable: true
+          description: Fracción; null cuando no hay demanda observada.
+        materials_count:
+          type: integer
+          minimum: 0
+    MaterialClass:
+      type: string
+      enum: [A, B, C, D, E]
+    StockPolicy:
+      type: object
+      required: [pp, sm, version]
+      properties:
+        pp:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: null para clases D/E.
+        sm:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: null para clases D/E; cuando aplica debe ser mayor o igual a PP.
+        version:
+          type: integer
+          minimum: 1
+    MaterialSummary:
+      type: object
+      required: [code, description, class, unit, is_new, installed_quantity, stock_on_hand, in_transit, inventory_position, policy]
+      properties:
+        code:
+          type: string
+        description:
+          type: string
+        class:
+          $ref: '#/components/schemas/MaterialClass'
+        unit:
+          type: string
+        is_new:
+          type: boolean
+        installed_quantity:
+          type: number
+          minimum: 0
+        stock_on_hand:
+          type: number
+          minimum: 0
+        in_transit:
+          type: number
+          minimum: 0
+        inventory_position:
+          type: number
+          minimum: 0
+          description: Stock físico más órdenes abiertas elegibles; no sumar recepciones futuras al stock físico.
+        unit_cost_cop:
+          type: integer
+          minimum: 0
+          nullable: true
+        policy:
+          $ref: '#/components/schemas/StockPolicy'
+        updated_at:
+          type: string
+          format: date-time
+    MaterialPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/MaterialSummary'
+    MaterialDetail:
+      allOf:
+        - $ref: '#/components/schemas/MaterialSummary'
+        - type: object
+          required: [history, open_orders, plans]
+          properties:
+            supplier:
+              type: object
+              nullable: true
+              required: [id, name]
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+                status:
+                  type: string
+                  enum: [APPROVED, INACTIVE, UNDER_REVIEW]
+                lead_time_p50_days:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+                lead_time_p90_days:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+                observations_count:
+                  type: integer
+                  minimum: 0
+            history:
+              type: array
+              items:
+                $ref: '#/components/schemas/MonthlyMaterialHistory'
+            open_orders:
+              type: array
+              items:
+                $ref: '#/components/schemas/PurchaseOrderSummary'
+            plans:
+              type: array
+              items:
+                $ref: '#/components/schemas/PlanNeed'
+            forecast:
+              type: object
+              nullable: true
+              required: [method, monthly_mean, mae, training_through]
+              properties:
+                method:
+                  type: string
+                monthly_mean:
+                  type: number
+                  minimum: 0
+                  nullable: true
+                mae:
+                  type: number
+                  minimum: 0
+                  nullable: true
+                training_through:
+                  type: string
+                  pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+                  nullable: true
+    MonthlyMaterialHistory:
+      type: object
+      required: [month, demand, consumption, opening_stock, closing_stock, receipts, shortage]
+      properties:
+        month:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        demand:
+          type: number
+          minimum: 0
+          nullable: true
+        consumption:
+          type: number
+          minimum: 0
+          nullable: true
+        opening_stock:
+          type: number
+          minimum: 0
+          nullable: true
+        closing_stock:
+          type: number
+          minimum: 0
+          nullable: true
+        receipts:
+          type: number
+          minimum: 0
+          nullable: true
+        shortage:
+          type: number
+          minimum: 0
+          nullable: true
+    ForecastSummary:
+      type: object
+      required: [method, monthly_mean, mae, training_through]
+      properties:
+        method:
+          type: string
+        monthly_mean:
+          type: number
+          minimum: 0
+          nullable: true
+        mae:
+          type: number
+          minimum: 0
+          nullable: true
+        training_through:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+          nullable: true
+    SupplierSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [APPROVED, INACTIVE, UNDER_REVIEW]
+        lead_time_p50_days:
+          type: integer
+          minimum: 1
+          nullable: true
+        lead_time_p90_days:
+          type: integer
+          minimum: 1
+          nullable: true
+        observations_count:
+          type: integer
+          minimum: 0
+    SupplierPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/SupplierSummary'
+    PlanStatus:
+      type: string
+      enum: [ACTIVE, EXECUTED, CANCELLED]
+    PlanNeed:
+      type: object
+      required: [plan_id, planned_on, needed_on, quantity, status]
+      properties:
+        plan_id:
+          type: string
+        planned_on:
+          type: string
+          format: date
+        needed_on:
+          type: string
+          format: date
+        quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        status:
+          $ref: '#/components/schemas/PlanStatus'
+    Plan:
+      type: object
+      required: [id, planned_on, needed_on, status, version, items]
+      properties:
+        id:
+          type: string
+        planned_on:
+          type: string
+          format: date
+        needed_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/PlanStatus'
+        version:
+          type: integer
+          minimum: 1
+        executed_on:
+          type: string
+          format: date
+          nullable: true
+        cancelled_on:
+          type: string
+          format: date
+          nullable: true
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PlanItem'
+    PlanItem:
+      type: object
+      required: [material_code, quantity]
+      properties:
+        material_code:
+          type: string
+        quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+    PlanPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Plan'
+    CreatePlanRequest:
+      type: object
+      required: [planned_on, needed_on, items]
+      properties:
+        planned_on:
+          type: string
+          format: date
+        needed_on:
+          type: string
+          format: date
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PlanItem'
+    UpdatePlanRequest:
+      type: object
+      required: [expected_version]
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1
+        planned_on:
+          type: string
+          format: date
+        needed_on:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/PlanStatus'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PlanItem'
+    AnalysisMode:
+      type: string
+      enum: [OPERATING, BACKTEST]
+    StartAnalysisRequest:
+      type: object
+      required: [material_codes, horizon_months, iterations, seed]
+      properties:
+        material_codes:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+        horizon_months:
+          type: integer
+          minimum: 1
+          maximum: 24
+        iterations:
+          type: integer
+          minimum: 1
+          maximum: 5000
+        seed:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+        mode:
+          $ref: '#/components/schemas/AnalysisMode'
+          default: OPERATING
+    JobStatus:
+      type: string
+      enum: [QUEUED, RUNNING, SUCCEEDED, FAILED]
+    AcceptedJob:
+      type: object
+      required: [job_id, status, created_at]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [QUEUED]
+        created_at:
+          type: string
+          format: date-time
+    Job:
+      type: object
+      required: [job_id, status, created_at, version]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/JobStatus'
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        version:
+          type: integer
+          minimum: 1
+        result:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/Recommendation'
+        error:
+          type: object
+          nullable: true
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+    Priority:
+      type: string
+      enum: [CRITICAL, HIGH, NORMAL, LOW]
+    RecommendationStatus:
+      type: string
+      enum: [PROPOSED, TECH_VALIDATED, ADIN_APPROVED, BUDGET_APPROVED, EXECUTED, REJECTED, STALE]
+    RecommendedAction:
+      type: string
+      enum: [BUY, EXPEDITE, REVIEW_POLICY, REVIEW_PLAN, NONE]
+    Recommendation:
+      type: object
+      required: [id, material_code, action, quantity, status, priority, reason_codes, requires_technical, version, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        material_code:
+          type: string
+        action:
+          $ref: '#/components/schemas/RecommendedAction'
+        quantity:
+          type: number
+          minimum: 0
+        due_on:
+          type: string
+          format: date
+          nullable: true
+        priority:
+          $ref: '#/components/schemas/Priority'
+        reason_codes:
+          type: array
+          items:
+            type: string
+        evidence_ids:
+          type: array
+          items:
+            type: string
+        requires_technical:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/RecommendationStatus'
+        version:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        simulation:
+          type: object
+          nullable: true
+          required: [iterations, seed, baseline, candidate]
+          properties:
+            iterations:
+              type: integer
+              minimum: 1
+            seed:
+              type: integer
+              minimum: 0
+            baseline:
+              $ref: '#/components/schemas/SimulationMetrics'
+            candidate:
+              $ref: '#/components/schemas/SimulationMetrics'
+    RecommendationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Recommendation'
+    PolicySimulation:
+      type: object
+      required: [iterations, seed, baseline, candidate]
+      properties:
+        iterations:
+          type: integer
+          minimum: 1
+        seed:
+          type: integer
+          minimum: 0
+        baseline:
+          $ref: '#/components/schemas/SimulationMetrics'
+        candidate:
+          $ref: '#/components/schemas/SimulationMetrics'
+    SimulationMetrics:
+      type: object
+      required: [service, shortage_months, average_stock, average_inventory_value_cop, estimated_annual_cost_cop]
+      properties:
+        service:
+          type: number
+          minimum: 0
+          maximum: 1
+          nullable: true
+        shortage_months:
+          type: integer
+          minimum: 0
+        average_stock:
+          type: number
+          minimum: 0
+        average_inventory_value_cop:
+          type: integer
+          minimum: 0
+        estimated_annual_cost_cop:
+          type: integer
+          minimum: 0
+    WorkflowDecision:
+      type: object
+      required: [reason, expected_version]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        expected_version:
+          type: integer
+          minimum: 1
+    PurchaseOrderStatus:
+      type: string
+      enum: [OPEN, PARTIALLY_RECEIVED, RECEIVED, CANCELLED]
+    PurchaseOrderSummary:
+      type: object
+      required: [id, supplier_id, status, issued_on, promised_on, items]
+      properties:
+        id:
+          type: string
+        supplier_id:
+          type: string
+        status:
+          $ref: '#/components/schemas/PurchaseOrderStatus'
+        issued_on:
+          type: string
+          format: date
+        promised_on:
+          type: string
+          format: date
+        revised_eta:
+          type: string
+          format: date
+          nullable: true
+        received_on:
+          type: string
+          format: date
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderItem'
+    PurchaseOrder:
+      allOf:
+        - $ref: '#/components/schemas/PurchaseOrderSummary'
+        - type: object
+          required: [version, events]
+          properties:
+            version:
+              type: integer
+              minimum: 1
+            events:
+              type: array
+              items:
+                $ref: '#/components/schemas/PurchaseOrderEvent'
+    PurchaseOrderItem:
+      type: object
+      required: [line_no, material_code, quantity_ordered, quantity_received, unit_price_cop]
+      properties:
+        line_no:
+          type: integer
+          minimum: 1
+        material_code:
+          type: string
+        quantity_ordered:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        quantity_received:
+          type: number
+          minimum: 0
+        unit_price_cop:
+          type: integer
+          minimum: 0
+        plan_id:
+          type: string
+          nullable: true
+        nominal_lead_days:
+          type: integer
+          minimum: 1
+          nullable: true
+    PurchaseOrderPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/PurchaseOrderSummary'
+    CreatePurchaseOrderRequest:
+      type: object
+      required: [id, supplier_id, issued_on, promised_on, items]
+      properties:
+        id:
+          type: string
+          maxLength: 80
+        supplier_id:
+          type: string
+        issued_on:
+          type: string
+          format: date
+        promised_on:
+          type: string
+          format: date
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CreatePurchaseOrderItem'
+    CreatePurchaseOrderItem:
+      type: object
+      required: [material_code, quantity_ordered, unit_price_cop]
+      properties:
+        material_code:
+          type: string
+        quantity_ordered:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        unit_price_cop:
+          type: integer
+          minimum: 0
+        plan_id:
+          type: string
+          nullable: true
+        nominal_lead_days:
+          type: integer
+          minimum: 1
+          nullable: true
+    PurchaseOrderEventType:
+      type: string
+      enum: [PROMISE_REVISED, DELAY_REPORTED, RECEIPT_RECORDED]
+    PurchaseOrderEventRequest:
+      type: object
+      required: [event_type, occurred_at, reason]
+      properties:
+        event_type:
+          $ref: '#/components/schemas/PurchaseOrderEventType'
+        occurred_at:
+          type: string
+          format: date-time
+        revised_eta:
+          type: string
+          format: date
+          nullable: true
+        line_receipts:
+          type: array
+          items:
+            type: object
+            required: [line_no, quantity_received]
+            properties:
+              line_no:
+                type: integer
+                minimum: 1
+              quantity_received:
+                type: number
+                minimum: 0
+                exclusiveMinimum: true
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        expected_version:
+          type: integer
+          minimum: 1
+    PurchaseOrderEvent:
+      allOf:
+        - $ref: '#/components/schemas/PurchaseOrderEventRequest'
+        - type: object
+          required: [id, actor_id, version]
+          properties:
+            id:
+              type: string
+              format: uuid
+            actor_id:
+              type: string
+            version:
+              type: integer
+              minimum: 1
+    MovementType:
+      type: string
+      enum: [RECEIPT, CONSUMPTION, ADJUSTMENT]
+    CreateInventoryMovementRequest:
+      type: object
+      required: [material_code, movement_type, quantity, occurred_at, reason]
+      properties:
+        material_code:
+          type: string
+        movement_type:
+          $ref: '#/components/schemas/MovementType'
+        quantity:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        adjustment_direction:
+          type: string
+          enum: [INCREASE, DECREASE]
+          nullable: true
+          description: Obligatorio solo cuando movement_type es ADJUSTMENT.
+        purchase_order_id:
+          type: string
+          nullable: true
+        occurred_at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    InventoryMovement:
+      allOf:
+        - $ref: '#/components/schemas/CreateInventoryMovementRequest'
+        - type: object
+          required: [id, actor_id, balance_after]
+          properties:
+            id:
+              type: string
+              format: uuid
+            actor_id:
+              type: string
+            balance_after:
+              type: number
+              minimum: 0
+    AssistantChatRequest:
+      type: object
+      required: [question, context]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        context:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/AssistantEvidence'
+    AssistantEvidence:
+      type: object
+      required: [evidence_id, code, facts]
+      properties:
+        evidence_id:
+          type: string
+          maxLength: 200
+        code:
+          type: string
+          maxLength: 80
+        facts:
+          type: object
+          maxProperties: 50
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+    AssistantChatResponse:
+      type: object
+      required: [answer, evidence_ids, warnings]
+      properties:
+        answer:
+          type: string
+        evidence_ids:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+    PageMetadata:
+      type: object
+      required: [page, page_size, total]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+    ApiError:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

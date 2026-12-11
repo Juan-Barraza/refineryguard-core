@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "request_id": "chat-001",
+  "question": "¿Por qué no comprar MAT-005?",
+  "context": [
+    {
+      "evidence_id": "policy:MAT-005:v1",
+      "code": "MAT-005",
+      "facts": {
+        "stock": 1,
+        "pp": 1,
+        "sm": 1,
+        "quantity": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+.git
+.agent-memory
+agent-memory.md
+AGENTS.md
+.cache
+.codex
+.env
+.env.*
+!.env.example
+*.xlsx
+*.xls
+tests
+data

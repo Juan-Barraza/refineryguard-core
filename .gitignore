@@ -1,0 +1,32 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local agent state
+/.agent-memory/
+/agent-memory.md
+/.codex/config.toml
+
+# Go build and test output
+/bin/
+/dist/
+/.cache/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Source workbooks must not be committed accidentally
+/data/*
+!/data/.gitkeep
+*.xlsx
+*.xls
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

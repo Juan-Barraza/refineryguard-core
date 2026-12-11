@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "request_id": "chat-001",
+  "answer": "La posición disponible cubre el punto de pedido y el stock máximo es igual a 1, por eso la cantidad propuesta es 0.",
+  "evidence_ids": ["policy:MAT-005:v1"],
+  "warnings": []
+}

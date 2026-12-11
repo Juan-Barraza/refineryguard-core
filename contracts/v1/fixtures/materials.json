@@ -1,0 +1,1807 @@
+{
+  "page": 1,
+  "page_size": 100,
+  "total": 100,
+  "items": [
+    {
+      "code": "MAT-001",
+      "description": "Fixture sintética MAT-001; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 2.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 3.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 10250,
+      "policy": {
+        "pp": 3,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-002",
+      "description": "Fixture sintética MAT-002; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 3.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 1.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 10500,
+      "policy": {
+        "pp": 4,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-003",
+      "description": "Fixture sintética MAT-003; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 4.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 4.0,
+      "inventory_position": 13.0,
+      "unit_cost_cop": 10750,
+      "policy": {
+        "pp": 5,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-004",
+      "description": "Fixture sintética MAT-004; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 5.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 2.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 11000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-005",
+      "description": "Fixture sintética MAT-005; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 4.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 0.0,
+      "inventory_position": 1.0,
+      "unit_cost_cop": 11250,
+      "policy": {
+        "pp": 1,
+        "sm": 1,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-006",
+      "description": "Fixture sintética MAT-006; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 7.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 3.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 11500,
+      "policy": {
+        "pp": 4,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-007",
+      "description": "Fixture sintética MAT-007; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 8.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 1.0,
+      "inventory_position": 2.0,
+      "unit_cost_cop": 11750,
+      "policy": {
+        "pp": 5,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-008",
+      "description": "Fixture sintética MAT-008; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 9.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 4.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 12000,
+      "policy": {
+        "pp": 2,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-009",
+      "description": "Fixture sintética MAT-009; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 10.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 2.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 12250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-010",
+      "description": "Fixture sintética MAT-010; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 11.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 0.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 12500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-011",
+      "description": "Fixture sintética MAT-011; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 12.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 3.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 12750,
+      "policy": {
+        "pp": 5,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-012",
+      "description": "Fixture sintética MAT-012; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 13.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 1.0,
+      "inventory_position": 1.0,
+      "unit_cost_cop": 13000,
+      "policy": {
+        "pp": 2,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-013",
+      "description": "Fixture sintética MAT-013; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 14.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 4.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 13250,
+      "policy": {
+        "pp": 3,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-014",
+      "description": "Fixture sintética MAT-014; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 15.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 2.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 13500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-015",
+      "description": "Fixture sintética MAT-015; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 16.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 0.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 13750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-016",
+      "description": "Fixture sintética MAT-016; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 17.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 3.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 14000,
+      "policy": {
+        "pp": 2,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-017",
+      "description": "Fixture sintética MAT-017; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 18.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 1.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 14250,
+      "policy": {
+        "pp": 3,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-018",
+      "description": "Fixture sintética MAT-018; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": true,
+      "installed_quantity": 19.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 4.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 14500,
+      "policy": {
+        "pp": 4,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-019",
+      "description": "Fixture sintética MAT-019; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 20.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 2.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 14750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-020",
+      "description": "Fixture sintética MAT-020; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 1.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 0.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 15000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-021",
+      "description": "Fixture sintética MAT-021; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 8.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 3.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 15250,
+      "policy": {
+        "pp": 1,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-022",
+      "description": "Fixture sintética MAT-022; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 3.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 1.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 15500,
+      "policy": {
+        "pp": 4,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-023",
+      "description": "Fixture sintética MAT-023; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 4.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 4.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 15750,
+      "policy": {
+        "pp": 5,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-024",
+      "description": "Fixture sintética MAT-024; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 5.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 2.0,
+      "inventory_position": 2.0,
+      "unit_cost_cop": 16000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-025",
+      "description": "Fixture sintética MAT-025; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 6.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 0.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 16250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-026",
+      "description": "Fixture sintética MAT-026; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 7.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 3.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 16500,
+      "policy": {
+        "pp": 4,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-027",
+      "description": "Fixture sintética MAT-027; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 8.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 1.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 16750,
+      "policy": {
+        "pp": 5,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-028",
+      "description": "Fixture sintética MAT-028; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 9.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 4.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 17000,
+      "policy": {
+        "pp": 2,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-029",
+      "description": "Fixture sintética MAT-029; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 10.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 2.0,
+      "inventory_position": 13.0,
+      "unit_cost_cop": 17250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-030",
+      "description": "Fixture sintética MAT-030; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 11.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 0.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 17500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-031",
+      "description": "Fixture sintética MAT-031; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 12.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 3.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 17750,
+      "policy": {
+        "pp": 5,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-032",
+      "description": "Fixture sintética MAT-032; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 13.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 1.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 18000,
+      "policy": {
+        "pp": 2,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-033",
+      "description": "Fixture sintética MAT-033; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 14.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 4.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 18250,
+      "policy": {
+        "pp": 3,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-034",
+      "description": "Fixture sintética MAT-034; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 15.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 2.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 18500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-035",
+      "description": "Fixture sintética MAT-035; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 16.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 0.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 18750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-036",
+      "description": "Fixture sintética MAT-036; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 17.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 3.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 19000,
+      "policy": {
+        "pp": 2,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-037",
+      "description": "Fixture sintética MAT-037; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": true,
+      "installed_quantity": 18.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 1.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 19250,
+      "policy": {
+        "pp": 3,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-038",
+      "description": "Fixture sintética MAT-038; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 19.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 4.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 19500,
+      "policy": {
+        "pp": 4,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-039",
+      "description": "Fixture sintética MAT-039; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 20.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 2.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 19750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-040",
+      "description": "Fixture sintética MAT-040; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 1.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 0.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 20000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-041",
+      "description": "Fixture sintética MAT-041; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 2.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 3.0,
+      "inventory_position": 14.0,
+      "unit_cost_cop": 20250,
+      "policy": {
+        "pp": 3,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-042",
+      "description": "Fixture sintética MAT-042; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 3.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 1.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 20500,
+      "policy": {
+        "pp": 4,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-043",
+      "description": "Fixture sintética MAT-043; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 4.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 4.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 20750,
+      "policy": {
+        "pp": 5,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-044",
+      "description": "Fixture sintética MAT-044; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 5.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 2.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 21000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-045",
+      "description": "Fixture sintética MAT-045; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 6.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 0.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 21250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-046",
+      "description": "Fixture sintética MAT-046; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 7.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 3.0,
+      "inventory_position": 13.0,
+      "unit_cost_cop": 21500,
+      "policy": {
+        "pp": 4,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-047",
+      "description": "Fixture sintética MAT-047; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 8.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 1.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 21750,
+      "policy": {
+        "pp": 5,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-048",
+      "description": "Fixture sintética MAT-048; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 9.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 4.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 22000,
+      "policy": {
+        "pp": 2,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-049",
+      "description": "Fixture sintética MAT-049; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 10.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 2.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 22250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-050",
+      "description": "Fixture sintética MAT-050; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 11.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 0.0,
+      "inventory_position": 2.0,
+      "unit_cost_cop": 22500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-051",
+      "description": "Fixture sintética MAT-051; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 12.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 3.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 22750,
+      "policy": {
+        "pp": 5,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-052",
+      "description": "Fixture sintética MAT-052; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 13.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 1.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 23000,
+      "policy": {
+        "pp": 2,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-053",
+      "description": "Fixture sintética MAT-053; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 14.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 4.0,
+      "inventory_position": 15.0,
+      "unit_cost_cop": 23250,
+      "policy": {
+        "pp": 3,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-054",
+      "description": "Fixture sintética MAT-054; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 15.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 2.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 23500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-055",
+      "description": "Fixture sintética MAT-055; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 16.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 0.0,
+      "inventory_position": 1.0,
+      "unit_cost_cop": 23750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-056",
+      "description": "Fixture sintética MAT-056; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 17.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 3.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 24000,
+      "policy": {
+        "pp": 2,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-057",
+      "description": "Fixture sintética MAT-057; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 18.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 1.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 24250,
+      "policy": {
+        "pp": 3,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-058",
+      "description": "Fixture sintética MAT-058; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 19.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 4.0,
+      "inventory_position": 14.0,
+      "unit_cost_cop": 24500,
+      "policy": {
+        "pp": 4,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-059",
+      "description": "Fixture sintética MAT-059; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 20.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 2.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 24750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-060",
+      "description": "Fixture sintética MAT-060; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 1.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 0.0,
+      "inventory_position": 0.0,
+      "unit_cost_cop": 25000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-061",
+      "description": "Fixture sintética MAT-061; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 2.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 3.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 25250,
+      "policy": {
+        "pp": 3,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-062",
+      "description": "Fixture sintética MAT-062; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": true,
+      "installed_quantity": 3.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 1.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 25500,
+      "policy": {
+        "pp": 4,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-063",
+      "description": "Fixture sintética MAT-063; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 4.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 4.0,
+      "inventory_position": 13.0,
+      "unit_cost_cop": 25750,
+      "policy": {
+        "pp": 5,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-064",
+      "description": "Fixture sintética MAT-064; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 5.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 2.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 26000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-065",
+      "description": "Fixture sintética MAT-065; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 6.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 0.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 26250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-066",
+      "description": "Fixture sintética MAT-066; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 7.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 3.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 26500,
+      "policy": {
+        "pp": 4,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-067",
+      "description": "Fixture sintética MAT-067; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 8.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 1.0,
+      "inventory_position": 2.0,
+      "unit_cost_cop": 26750,
+      "policy": {
+        "pp": 5,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-068",
+      "description": "Fixture sintética MAT-068; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 9.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 4.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 27000,
+      "policy": {
+        "pp": 2,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-069",
+      "description": "Fixture sintética MAT-069; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 10.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 2.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 27250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-070",
+      "description": "Fixture sintética MAT-070; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 11.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 0.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 27500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-071",
+      "description": "Fixture sintética MAT-071; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 12.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 3.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 27750,
+      "policy": {
+        "pp": 5,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-072",
+      "description": "Fixture sintética MAT-072; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 13.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 1.0,
+      "inventory_position": 1.0,
+      "unit_cost_cop": 28000,
+      "policy": {
+        "pp": 2,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-073",
+      "description": "Fixture sintética MAT-073; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 14.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 4.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 28250,
+      "policy": {
+        "pp": 3,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-074",
+      "description": "Fixture sintética MAT-074; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 15.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 2.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 28500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-075",
+      "description": "Fixture sintética MAT-075; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 16.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 0.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 28750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-076",
+      "description": "Fixture sintética MAT-076; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 17.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 3.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 29000,
+      "policy": {
+        "pp": 2,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-077",
+      "description": "Fixture sintética MAT-077; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 18.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 1.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 29250,
+      "policy": {
+        "pp": 3,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-078",
+      "description": "Fixture sintética MAT-078; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 19.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 4.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 29500,
+      "policy": {
+        "pp": 4,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-079",
+      "description": "Fixture sintética MAT-079; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 20.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 2.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 29750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-080",
+      "description": "Fixture sintética MAT-080; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 1.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 0.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 30000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-081",
+      "description": "Fixture sintética MAT-081; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 2.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 3.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 30250,
+      "policy": {
+        "pp": 3,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-082",
+      "description": "Fixture sintética MAT-082; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 3.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 1.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 30500,
+      "policy": {
+        "pp": 4,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-083",
+      "description": "Fixture sintética MAT-083; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 4.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 4.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 30750,
+      "policy": {
+        "pp": 5,
+        "sm": 10,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-084",
+      "description": "Fixture sintética MAT-084; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 5.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 2.0,
+      "inventory_position": 2.0,
+      "unit_cost_cop": 31000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-085",
+      "description": "Fixture sintética MAT-085; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 6.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 0.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 31250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-086",
+      "description": "Fixture sintética MAT-086; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 7.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 3.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 31500,
+      "policy": {
+        "pp": 4,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-087",
+      "description": "Fixture sintética MAT-087; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 8.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 1.0,
+      "inventory_position": 10.0,
+      "unit_cost_cop": 31750,
+      "policy": {
+        "pp": 5,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-088",
+      "description": "Fixture sintética MAT-088; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 9.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 4.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 32000,
+      "policy": {
+        "pp": 2,
+        "sm": 9,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-089",
+      "description": "Fixture sintética MAT-089; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 10.0,
+      "stock_on_hand": 11.0,
+      "in_transit": 2.0,
+      "inventory_position": 13.0,
+      "unit_cost_cop": 32250,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-090",
+      "description": "Fixture sintética MAT-090; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 11.0,
+      "stock_on_hand": 6.0,
+      "in_transit": 0.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 32500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-091",
+      "description": "Fixture sintética MAT-091; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 12.0,
+      "stock_on_hand": 1.0,
+      "in_transit": 3.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 32750,
+      "policy": {
+        "pp": 5,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-092",
+      "description": "Fixture sintética MAT-092; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 13.0,
+      "stock_on_hand": 8.0,
+      "in_transit": 1.0,
+      "inventory_position": 9.0,
+      "unit_cost_cop": 33000,
+      "policy": {
+        "pp": 2,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-093",
+      "description": "Fixture sintética MAT-093; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 14.0,
+      "stock_on_hand": 3.0,
+      "in_transit": 4.0,
+      "inventory_position": 7.0,
+      "unit_cost_cop": 33250,
+      "policy": {
+        "pp": 3,
+        "sm": 8,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-094",
+      "description": "Fixture sintética MAT-094; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 15.0,
+      "stock_on_hand": 10.0,
+      "in_transit": 2.0,
+      "inventory_position": 12.0,
+      "unit_cost_cop": 33500,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-095",
+      "description": "Fixture sintética MAT-095; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 16.0,
+      "stock_on_hand": 5.0,
+      "in_transit": 0.0,
+      "inventory_position": 5.0,
+      "unit_cost_cop": 33750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-096",
+      "description": "Fixture sintética MAT-096; no corresponde a una importación del Excel.",
+      "class": "A",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 17.0,
+      "stock_on_hand": 0.0,
+      "in_transit": 3.0,
+      "inventory_position": 3.0,
+      "unit_cost_cop": 34000,
+      "policy": {
+        "pp": 2,
+        "sm": 5,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-097",
+      "description": "Fixture sintética MAT-097; no corresponde a una importación del Excel.",
+      "class": "B",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 18.0,
+      "stock_on_hand": 7.0,
+      "in_transit": 1.0,
+      "inventory_position": 8.0,
+      "unit_cost_cop": 34250,
+      "policy": {
+        "pp": 3,
+        "sm": 6,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-098",
+      "description": "Fixture sintética MAT-098; no corresponde a una importación del Excel.",
+      "class": "C",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 19.0,
+      "stock_on_hand": 2.0,
+      "in_transit": 4.0,
+      "inventory_position": 6.0,
+      "unit_cost_cop": 34500,
+      "policy": {
+        "pp": 4,
+        "sm": 7,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-099",
+      "description": "Fixture sintética MAT-099; no corresponde a una importación del Excel.",
+      "class": "D",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 20.0,
+      "stock_on_hand": 9.0,
+      "in_transit": 2.0,
+      "inventory_position": 11.0,
+      "unit_cost_cop": 34750,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    },
+    {
+      "code": "MAT-100",
+      "description": "Fixture sintética MAT-100; no corresponde a una importación del Excel.",
+      "class": "E",
+      "unit": "unidad",
+      "is_new": false,
+      "installed_quantity": 1.0,
+      "stock_on_hand": 4.0,
+      "in_transit": 0.0,
+      "inventory_position": 4.0,
+      "unit_cost_cop": 35000,
+      "policy": {
+        "pp": null,
+        "sm": null,
+        "version": 1
+      },
+      "updated_at": "2026-11-30T12:00:00Z"
+    }
+  ]
+}

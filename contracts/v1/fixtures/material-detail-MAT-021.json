@@ -1,0 +1,23 @@
+{
+  "code": "MAT-021",
+  "description": "Fixture sintética MAT-021; no corresponde a una importación del Excel.",
+  "class": "B",
+  "unit": "unidad",
+  "is_new": false,
+  "installed_quantity": 8.0,
+  "stock_on_hand": 0.0,
+  "in_transit": 3.0,
+  "inventory_position": 3.0,
+  "unit_cost_cop": 15250,
+  "policy": {
+    "pp": 1,
+    "sm": 6,
+    "version": 1
+  },
+  "updated_at": "2026-11-30T12:00:00Z",
+  "supplier": null,
+  "history": [],
+  "open_orders": [],
+  "plans": [],
+  "forecast": null
+}
