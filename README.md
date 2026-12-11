@@ -7,10 +7,10 @@ Core es la autoridad sobre datos, políticas, permisos y trazabilidad. Web se co
 - Contratos de integración para Core→Web y Core→Analytics en [`contracts/v1`](contracts/v1/README.md).
 - Fixtures contractuales sintéticas para generación de clientes y validación.
 - Dockerfile del healthcheck scaffold de Core.
-- Compose local con PostgreSQL 16, Redis 7 y el scaffold de la API en la red bridge `refineryguard-net`. PostgreSQL usa un volumen persistente y monta las migraciones SQL.
+- La versión local de Compose prepara PostgreSQL 16, el scaffold de la API, Keycloak y Nginx en la red bridge `refineryguard-net`. PostgreSQL usa un volumen persistente y monta las migraciones SQL.
 - Migración inicial del esquema Core.
 
-Nginx, endpoints de negocio de la API, worker/importador, Web, Analytics, Keycloak y la integración completa quedan para cuando los equipos responsables avancen. La existencia del contrato o de las carpetas reservadas no significa que esas funciones ya estén implementadas.
+La API de negocio, el worker, el importador de Excel y la integración de Core con PostgreSQL, Analytics y Keycloak siguen pendientes.
 
 ## Contratos compartidos
 
@@ -22,14 +22,20 @@ Los contratos deben revisarse con Dev 2/3 (Analytics) y Dev 4 (Frontend) antes d
 
 ## Servicios locales con Docker Compose
 
-Requiere Docker Desktop con el motor activo y Docker Compose v2. Crea `.env` en la raíz con las claves de [`.env.example`](.env.example) y elige tu propio `DB_PASSWORD`. Git ignora el archivo local.
+Los pasos de esta sección describen la actualización local de `compose.yaml`, que está pendiente de commit. La versión registrada en Git aún usa `REDIS_PORT`.
+
+Requiere Docker Desktop con el motor activo y Docker Compose v2. Crea `.env` en la raíz con las claves de [`.env.example`](.env.example). Elige los valores de `DB_PASSWORD`, `ANALYTICS_TOKEN` y `KEYCLOAK_ADMIN_PASSWORD`. Git ignora el archivo local. `WEB_CONTEXT` y `ANALYTICS_CONTEXT` apuntan a los repositorios vecinos y se pueden ajustar.
 
 ```powershell
 docker compose up -d --build
 docker compose ps
 ```
 
-`DB_PORT` y `REDIS_PORT` se publican en el host. Dentro de Compose, los servicios son `postgres:5432` y `redis:6379`. `APP_PORT` configura el puerto del scaffold tanto en el host como dentro del contenedor. La API arranca cuando los healthchecks de PostgreSQL y Redis están listos.
+La entrada local es `http://localhost:8088` con el valor de ejemplo de `NGINX_PORT`. Nginx dirige `/api/v1/` y `/healthz` a Core y `/auth/` a Keycloak. Usa `localhost` para Keycloak, que coincide con su hostname configurado. `DB_PORT` y `APP_PORT` son los puertos directos de PostgreSQL y Core.
+
+Web y Analytics se dejan comentados hasta hacer pruebas de integración. Mientras Web está apagado, Nginx devuelve `503` en `/`. Al habilitarlo, esa ruta sirve Frontend. Al habilitar Analytics, estará disponible en `http://analytics:8001` dentro de Compose.
+
+La API arranca después del healthcheck de PostgreSQL. Keycloak usa almacenamiento local persistente en `keycloak_data` en modo desarrollo. El administrador inicial sale de `.env`; el realm del proyecto y los usuarios demo están pendientes.
 
 El volumen `postgres_data` conserva los datos. Compose monta `migrations/` de solo lectura en `/docker-entrypoint-initdb.d`. Si inicializaste un volumen con PostgreSQL 18, consérvalo separado del nuevo volumen de PostgreSQL 16.
 
@@ -70,7 +76,6 @@ Este endpoint confirma que el proceso responde; no valida PostgreSQL, identidad 
 
 ## Seguridad y datos
 
-- Los puertos publicados de PostgreSQL y Redis son para el entorno local de desarrollo.
 - Mantener secretos en `.env` local o un secret store; nunca en Git.
 - No tratar las fixtures sintéticas como datos importados ni como resultados reales.
 - Core valida permisos, versiones y workflow; el asistente solo explica evidencia autorizada.
@@ -80,6 +85,5 @@ Este endpoint confirma que el proceso responde; no valida PostgreSQL, identidad 
 - Rama local: `feature/C01-core-scaffold`.
 - Licencia pendiente de decisión del equipo.
 - Protección clásica de `main` no verificable con la integración GitHub disponible; no hay rulesets publicados.
-- Cambios en la rama local `feature/C01-core-scaffold`.
 - Puntos 2–5 se retoman parcialmente por instrucción del responsable solo para contratos y servicios locales descritos aquí. No modificar Analytics ni Web.
 

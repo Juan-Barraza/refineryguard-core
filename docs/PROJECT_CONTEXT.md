@@ -8,9 +8,9 @@ El responsable indicó inicialmente que sus entregables eran los puntos **3, 4 y
 
 > Continua, con el proceso y con el contexto que debes guardar y deja pendiente los puntos dos en adelante.
 
-El 2026-12-11 el responsable retomó parte del alcance: producir los contratos que usarán Web y Analytics, agregar Dockerfile, Compose de PostgreSQL, volumen persistente, migración SQL y red interna. Los contratos y fixtures de Core quedan en este repositorio. La revisión posterior del responsable adopta Compose con PostgreSQL 16, Redis 7 y el scaffold de la API. Nginx, la API de negocio, worker/importador, Front, Analytics, Keycloak y su integración quedan pendientes de los equipos responsables. No afirmar que están implementados solo porque haya contratos o carpetas.
+El 2026-12-11 el responsable retomó parte del alcance: producir los contratos que usarán Web y Analytics, agregar Dockerfile, Compose de PostgreSQL, volumen persistente, migración SQL y red interna. Los contratos y fixtures de Core quedan en este repositorio. La actualización local de Compose activa PostgreSQL 16, el scaffold API, Keycloak y Nginx. Web y Analytics quedan comentados hasta la integración. La actualización de `compose.yaml` queda fuera del commit autorizado, por lo que la versión registrada aún incluye Redis. API de negocio, worker, importación, configuración del realm de Keycloak e integración de Core siguen pendientes.
 
-No modificar los repositorios de Analytics y Web en esta fase. No asumir una licencia del equipo. El tag `contracts-v1.0.0` queda pendiente de revisión de Dev 2/3 y Dev 4.
+Los Dockerfiles de Analytics y Web se consumen desde Core. Cualquier commit requiere autorización explícita del responsable. No asumir una licencia del equipo. El tag `contracts-v1.0.0` queda pendiente de revisión de Dev 2/3 y Dev 4.
 
 ## Fuente y objetivo
 
@@ -22,7 +22,7 @@ Objetivo del sistema: detectar riesgo de faltante, recomendar una acción cuanti
 
 - Core tenía Git inicializado, sin commits y sin código de aplicación.
 - Remoto de Core: `https://github.com/Juan-Barraza/refineryguard-core.git`.
-- Carpetas locales de los otros equipos: `../anality_python` y `../frontend_implementation`.
+- Los contextos de build disponibles actualmente son `../refineryguard-analytics` y `../frontend_implementation`.
 - Analytics tiene un esqueleto FastAPI con DTO provisionales `series`/`horizon`; **no coincide todavía** con el snapshot del playbook.
 - Web tiene un esqueleto React/TypeScript con pantallas pendientes de integración.
 - No se encontró el Excel del reto en el workspace. No afirmar que fue importado.
@@ -35,7 +35,7 @@ Objetivo del sistema: detectar riesgo de faltante, recomendar una acción cuanti
 - Playbook `/02 Analítica predictiva e IA`, entregado en el adjunto `9cdf77bd-0a86-4d9e-82c0-a5cbb767757b/Texto pegado.txt`.
 - Playbook `/03 Frontend y experiencia operativa`, entregado en el adjunto `578e8973-c090-405b-ad96-bbdbc735e55c/Texto pegado.txt`.
 - El adjunto «Demand Analysis API: analytics and assistant» define el contrato privado provisional en [`analytics.md`](../contracts/v1/analytics.md).
-- Estos playbooks son contexto de diseño. El motor Analytics, las vistas Frontend y los flujos reales siguen pendientes en sus repositorios.
+- Los playbooks son contexto de diseño. Analytics tiene un prototipo FastAPI con endpoints privados y Dockerfile. Frontend tiene un scaffold React con Dockerfile. La integración con la API real de Core sigue pendiente.
 
 ## Arquitectura acordada en el playbook
 
@@ -67,7 +67,7 @@ Web nunca llama directamente a Analytics. Analytics no recibe credenciales Postg
 | 2 | Versiones Go/Python/Node/PostgreSQL, lockfiles, Dockerfiles multi-stage, CI sin secretos | Parcial para el scaffold pedido: Dockerfile Go y PostgreSQL Compose fijados; matriz completa y CI pendientes |
 | 3 | Contrato público OpenAPI, contrato privado de Analytics, fixtures y tag `contracts-v1.0.0` | OpenAPI para Web y contrato provisional de Analytics en Markdown; tag pendiente |
 | 4 | Fixtures de análisis, material, recomendaciones, errores y assistant | Fixtures sintéticas para Web y ejemplos de Analytics en su contrato Markdown |
-| 5 | Compose con stub Analytics, importación Excel, usuarios demo y pruebas de contrato/UI | Parcial: PostgreSQL, Redis y scaffold API en red bridge, volumen y SQL bootstrap; resto diferido |
+| 5 | Compose, importación Excel, usuarios demo y pruebas de contrato/UI | Compose local declara cuatro servicios activos y la migración de arranque. Faltan arranque comprobado, importador, worker, realm, usuarios demo e integración |
 
 La estructura de módulos y servicios aún tiene directorios reservados. Las versiones elegidas para los contenedores del scaffold no fijan aún la matriz completa de Go/Python/Node/PostgreSQL ni dependencias de aplicación.
 
@@ -102,8 +102,9 @@ La estructura de módulos y servicios aún tiene directorios reservados. Las ver
 
 #### Docker/PostgreSQL pedidos para Core
 
-- `compose.yaml` inicia `postgres:16-alpine`, `redis:7-alpine` y el scaffold de Core. Los servicios comparten la red bridge `refineryguard-net` y publican los puertos configurados en `.env`.
-- PostgreSQL usa el volumen `postgres_data` en `/var/lib/postgresql/data` y monta `migrations/` de solo lectura. La API espera los healthchecks de PostgreSQL y Redis.
+- El `compose.yaml` local declara PostgreSQL 16, API Core, Keycloak y Nginx en la red bridge `refineryguard-net`. Web y Analytics quedan comentados. Nginx enruta la API pública y `/auth/`, y resuelve Web al recibir una petición.
+- PostgreSQL usa `postgres_data` y monta `migrations/` de solo lectura. La API espera el healthcheck de PostgreSQL. Keycloak arranca en modo desarrollo con el volumen `keycloak_data`.
+- `docker compose --env-file .env.example config` resuelve los cuatro servicios activos del Compose local. El acceso al motor Docker devolvió permiso denegado. Quedan por comprobar el arranque, la migración y el enrutamiento en ejecución.
 - El archivo `.env.example` documenta las claves de Compose y Git ignora el `.env` local.
 - La migración `0001_core_schema.sql` contiene tablas base, no importa Excel ni crea usuarios demo. Los scripts del entrypoint solo se ejecutan con un volumen de datos vacío; el runner de migraciones persistentes queda pendiente de la API.
 
@@ -186,7 +187,7 @@ Fuente esperada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`, todavía no suministrad
 - El stub no necesita DB de Python y se sustituye por `ANALYTICS_URL`.
 - Migraciones antes de la API; health y readiness separados; configuración de desarrollo identificada como local.
 - Ajustar los contextos relativos a los nombres locales existentes antes de integrar los tres repos.
-- No publicar puertos de PostgreSQL/Analytics al exterior. Nginx no publica `/internal/v1/`.
+- El Compose local publica el puerto de PostgreSQL para desarrollo. Al habilitar Analytics, queda dentro de la red de Compose. Nginx bloquea `/internal/`.
 - Usuarios demo por rol, sin credenciales reales en Git: ADMIN, ADIN, ENGINEERING, PROCUREMENT, WAREHOUSE, MAINTENANCE, MANAGER, AUDITOR.
 - El arranque y smoke deben probar el flujo UI antes del motor real. No confundir respuestas estáticas con análisis real.
 
@@ -203,7 +204,7 @@ Fuente esperada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`, todavía no suministrad
 ## Cómo retomar
 
 1. Leer este archivo y las instrucciones locales antes de modificar Core.
-2. Confirmar que el responsable retomó los puntos pendientes; su última instrucción los deja diferidos.
+2. Verificar el arranque de Compose cuando el motor Docker esté disponible y se haya creado el `.env` local.
 3. No convertir carpetas vacías en evidencia de implementación.
 4. Al retomar el punto 2, definir Go/Fiber y matriz de versiones, módulo/dependencias, imágenes y CI.
 5. Al retomar 3–4, cerrar DTO con los otros equipos, validar fixtures y recién entonces preparar el tag contractual.

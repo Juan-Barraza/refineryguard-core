@@ -1,0 +1,45 @@
+server {
+    listen 80;
+    absolute_redirect off;
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Port ${GATEWAY_PORT};
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Prefix "";
+
+    location = /healthz {
+        proxy_pass http://api:${CORE_API_PORT};
+    }
+
+    location ^~ /api/v1/ {
+        proxy_pass http://api:${CORE_API_PORT};
+    }
+
+    location = /auth {
+        return 308 /auth/;
+    }
+
+    location ^~ /auth/ {
+        proxy_pass http://keycloak:8080;
+    }
+
+    location ^~ /internal/ {
+        return 404;
+    }
+
+    location / {
+        # Resolve on request so Nginx can start with Web disabled.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        resolver_timeout 2s;
+        set $web_upstream web:80;
+        proxy_pass http://$web_upstream;
+        error_page 502 504 =503 @web_unavailable;
+    }
+
+    location @web_unavailable {
+        default_type text/plain;
+        return 503 "Frontend is not available.\n";
+    }
+}
