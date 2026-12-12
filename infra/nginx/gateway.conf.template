@@ -1,3 +1,5 @@
+limit_req_zone $binary_remote_addr zone=refineryguard_login:1m rate=12r/m;
+
 server {
     listen 80;
     absolute_redirect off;
@@ -13,16 +15,25 @@ server {
         proxy_pass http://api:${CORE_API_PORT};
     }
 
-    location ^~ /api/v1/ {
+    location = /readyz {
         proxy_pass http://api:${CORE_API_PORT};
     }
 
-    location = /auth {
-        return 308 /auth/;
+    location = /api/v1/login {
+        client_max_body_size 4k;
+        limit_req zone=refineryguard_login burst=12 nodelay;
+        limit_req_status 429;
+        proxy_pass http://api:${CORE_API_PORT};
     }
 
-    location ^~ /auth/ {
-        proxy_pass http://keycloak:8080;
+    location = /api/v1/imports/workbook {
+        client_max_body_size 33m;
+        proxy_read_timeout 130s;
+        proxy_pass http://api:${CORE_API_PORT};
+    }
+
+    location ^~ /api/v1/ {
+        proxy_pass http://api:${CORE_API_PORT};
     }
 
     location ^~ /internal/ {

@@ -1,89 +1,126 @@
 # RefineryGuard Core
 
-Core es la autoridad sobre datos, políticas, permisos y trazabilidad. Web se comunica solo con Core; Analytics recibe snapshots de Core y devuelve cálculos sin acceder a PostgreSQL ni mutar inventario.
+Core administra inventario, políticas y permisos. En desarrollo, Docker Compose levanta PostgreSQL, la API Go y Nginx. El Excel del reto se carga en PostgreSQL mediante la CLI o un endpoint administrativo.
 
-## Alcance de esta fase
+## 1. Levanta Core
 
-- Contratos de integración para Core→Web y Core→Analytics en [`contracts/v1`](contracts/v1/README.md).
-- Fixtures contractuales sintéticas para generación de clientes y validación.
-- Dockerfile del healthcheck scaffold de Core.
-- La versión local de Compose prepara PostgreSQL 16, el scaffold de la API, Keycloak y Nginx en la red bridge `refineryguard-net`. PostgreSQL usa un volumen persistente y monta las migraciones SQL.
-- Migración inicial del esquema Core.
+Requisitos: Docker con Compose v2 y Go 1.26. Ejecuta los comandos en la raíz del repositorio. Copia [`.env.example`](.env.example) a `.env` si aún no existe y elige una contraseña propia para `DB_PASSWORD`. Para la demo con nombre de usuario, deja `AUTH_EMAIL_LOOKUP_KEY=` vacío. Mantén las contraseñas, el token y el Excel fuera de Git.
 
-La API de negocio, el worker, el importador de Excel y la integración de Core con PostgreSQL, Analytics y Keycloak siguen pendientes.
-
-## Contratos compartidos
-
-- `contracts/v1/core.openapi.yaml`: API pública prevista en `/api/v1`; consumidor: Frontend.
-- [Contrato provisional de Analytics](contracts/v1/analytics.md) para las llamadas privadas de Core a `/internal/v1`.
-- `contracts/v1/fixtures/` contiene ejemplos sintéticos de la API pública. El contrato privado incluye sus propios ejemplos.
-
-Los contratos deben revisarse con Dev 2/3 (Analytics) y Dev 4 (Frontend) antes de fijar el tag `contracts-v1.0.0`. Las rutas públicas de negocio aún no existen en este scaffold.
-
-## Servicios locales con Docker Compose
-
-Los pasos de esta sección describen la actualización local de `compose.yaml`, que está pendiente de commit. La versión registrada en Git aún usa `REDIS_PORT`.
-
-Requiere Docker Desktop con el motor activo y Docker Compose v2. Crea `.env` en la raíz con las claves de [`.env.example`](.env.example). Elige los valores de `DB_PASSWORD`, `ANALYTICS_TOKEN` y `KEYCLOAK_ADMIN_PASSWORD`. Git ignora el archivo local. `WEB_CONTEXT` y `ANALYTICS_CONTEXT` apuntan a los repositorios vecinos y se pueden ajustar.
-
-```powershell
+```sh
+docker compose config --quiet
 docker compose up -d --build
 docker compose ps
 ```
 
-La entrada local es `http://localhost:8088` con el valor de ejemplo de `NGINX_PORT`. Nginx dirige `/api/v1/` y `/healthz` a Core y `/auth/` a Keycloak. Usa `localhost` para Keycloak, que coincide con su hostname configurado. `DB_PORT` y `APP_PORT` son los puertos directos de PostgreSQL y Core.
+Con los puertos de ejemplo, abre [`/healthz`](http://localhost:8088/healthz) para comprobar Core a través de Nginx y [`/readyz`](http://localhost:8088/readyz) para comprobar PostgreSQL y las migraciones. Ambos deben responder `200`. Frontend y Analytics se habilitarán al integrarlos. Por ahora, `/` devuelve `503`.
 
-Web y Analytics se dejan comentados hasta hacer pruebas de integración. Mientras Web está apagado, Nginx devuelve `503` en `/`. Al habilitarlo, esa ruta sirve Frontend. Al habilitar Analytics, estará disponible en `http://analytics:8001` dentro de Compose.
+### Si ya tienes un volumen de PostgreSQL
 
-La API arranca después del healthcheck de PostgreSQL. Keycloak usa almacenamiento local persistente en `keycloak_data` en modo desarrollo. El administrador inicial sale de `.env`; el realm del proyecto y los usuarios demo están pendientes.
+Un volumen nuevo aplica las migraciones automáticamente. En uno existente, consulta cuáles están aplicadas:
 
-El volumen `postgres_data` conserva los datos. Compose monta `migrations/` de solo lectura en `/docker-entrypoint-initdb.d`. Si inicializaste un volumen con PostgreSQL 18, consérvalo separado del nuevo volumen de PostgreSQL 16.
+```sh
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM core.schema_migrations ORDER BY version;"'
+```
 
-La imagen oficial de PostgreSQL ejecuta los `.sql` montados solo al inicializar un volumen vacío. Cambiar un archivo de migración no vuelve a ejecutarlo en una base ya creada. La API todavía no contiene un runner versionado para aplicar futuras migraciones sobre una base persistente; ese runner se agregará con la integración de Core.
+Deben figurar `0001` a `0004`. Si la última es `0003`, aplica solo la siguiente para crear el esquema de sesiones sin borrar datos. Si faltan versiones anteriores, sigue la [guía de migraciones](docs/WORKBOOK_IMPORT.md).
 
-Para detener el servicio sin borrar datos:
+```sh
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0004_core_sessions.sql'
+```
+
+## 2. Crea Bodega y ADIN y valida la carga
+
+Guarda el archivo del reto en `data/Hackathon_Datos_Reto_de_Bodegas.xlsx`. Usa uno de los bloques siguientes. Cada bloque toma la conexión local de Compose, pide una contraseña distinta de al menos 12 bytes para cada cuenta y usa la CLI para validar y cargar el Excel. La provisión se hace una vez por cuenta. Si las cuentas ya existen, ejecuta solo la parte de ingesta con `DATABASE_URL` configurada.
+
+### PowerShell
 
 ```powershell
-docker compose down
+$config = docker compose config --format json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo leer la configuración de Compose.' }
+$postgres = $config.services.postgres
+$db = $postgres.environment
+$port = ($postgres.ports | Where-Object { $_.target -eq 5432 } | Select-Object -First 1).published
+$user = [uri]::EscapeDataString($db.POSTGRES_USER)
+$password = [uri]::EscapeDataString($db.POSTGRES_PASSWORD)
+$name = [uri]::EscapeDataString($db.POSTGRES_DB)
+$env:DATABASE_URL = "postgresql://${user}:${password}@127.0.0.1:${port}/${name}?sslmode=disable"
+Remove-Variable config, postgres, db, password
+
+try {
+    foreach ($account in @(
+        @{ Username = 'bodega'; Name = 'Bodega'; Role = 'WAREHOUSE' }
+        @{ Username = 'adin'; Name = 'ADIN'; Role = 'ADIN' }
+    )) {
+        $secret = Read-Host "Contraseña de $($account.Username)" -AsSecureString
+        try {
+            $env:AUTH_DEMO_PASSWORD = [Net.NetworkCredential]::new('', $secret).Password
+            go run ./cmd/provision-user -username $account.Username -name $account.Name -role $account.Role
+            if ($LASTEXITCODE -ne 0) { throw "No se pudo crear $($account.Username)." }
+        } finally {
+            Remove-Item Env:AUTH_DEMO_PASSWORD -ErrorAction SilentlyContinue
+            Remove-Variable secret -ErrorAction SilentlyContinue
+        }
+    }
+
+    $excel = 'data/Hackathon_Datos_Reto_de_Bodegas.xlsx'
+    go run ./cmd/importer -file $excel -validate-only
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la validación del Excel.' }
+    go run ./cmd/importer -file $excel
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la importación del Excel.' }
+    go run ./cmd/importer -file $excel
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la segunda importación.' }
+} finally {
+    Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+}
 ```
 
-No uses `docker compose down -v` si quieres conservar la base.
+### Bash
 
-## Dockerfile del scaffold API
+Este bloque también requiere Python 3 para leer la configuración de Compose y codificar la contraseña de PostgreSQL en la URL.
 
-[`infra/Dockerfile`](infra/Dockerfile) compila `./cmd/api` con Go y ejecuta el binario con el usuario `appuser` en Alpine. Compose convierte `APP_PORT` en `HTTP_ADDR` para que el servidor escuche dentro del contenedor.
+```bash
+(
+  set -euo pipefail
 
-## Healthcheck actual
+  DATABASE_URL=$(docker compose config --format json | python3 -c '
+import json, sys
+from urllib.parse import quote
+postgres = json.load(sys.stdin)["services"]["postgres"]
+env = postgres["environment"]
+port = next(p["published"] for p in postgres["ports"] if int(p["target"]) == 5432)
+user, password, db = (quote(env[k], safe="") for k in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"))
+print(f"postgresql://{user}:{password}@127.0.0.1:{port}/{db}?sslmode=disable")
+')
+  export DATABASE_URL
 
-El scaffold actual expone solo `GET` y `HEAD /healthz` y usa la biblioteca estándar de Go. En desarrollo directo:
+  provision() {
+    local password
+    read -r -s -p "Contraseña de $1: " password
+    printf '\n'
+    AUTH_DEMO_PASSWORD="$password" go run ./cmd/provision-user -username "$1" -name "$2" -role "$3"
+  }
 
-```powershell
-$env:HTTP_ADDR = '127.0.0.1:8080'
-go run ./cmd/api/main.go
+  provision bodega Bodega WAREHOUSE
+  provision adin ADIN ADIN
+
+  excel=data/Hackathon_Datos_Reto_de_Bodegas.xlsx
+  go run ./cmd/importer -file "$excel" -validate-only
+  go run ./cmd/importer -file "$excel"
+  go run ./cmd/importer -file "$excel"
+)
 ```
 
-Respuesta:
+En una base nueva, espera `validated`, luego `imported` y finalmente `already_imported` con el mismo `batch_id`. Si el archivo ya estaba cargado, ambas cargas devuelven `already_imported`. El Excel original debe dar **100 materiales, 100 parámetros, 5.400 registros históricos, 411 compras, 143 planes y 70 políticas A/B/C verificadas**.
 
-```json
-{"status":"ok","service":"refineryguard-core","mode":"scaffold"}
-```
+La CLI usa las credenciales de PostgreSQL. Si prefieres cargar desde Postman, sigue la [guía del endpoint de importación](docs/WORKBOOK_IMPORT.md#carga-desde-la-api) para configurar el token administrativo temporal.
 
-Este endpoint confirma que el proceso responde; no valida PostgreSQL, identidad ni Analytics. `/readyz` y las rutas de negocio aún no están implementadas.
+## 3. Comprueba el flujo HTTP
 
-## Base de datos inicial
+1. En Postman, envía `POST http://localhost:8088/api/v1/login` con `Content-Type: application/json` y el cuerpo `{"identifier":"bodega","password":"<tu contraseña>"}`.
+2. Conserva la cookie `rg_session` y consulta `GET /api/v1/me`. Bodega debe tener el rol `WAREHOUSE` y el permiso `materials:read`.
+3. Consulta `GET /api/v1/materials` y `GET /api/v1/materials/MAT-021`. MAT-021 debe mostrar stock físico **0**, tránsito **3** y posición **3**.
+4. Para salir, envía `POST /api/v1/logout` con la cookie y el header `X-CSRF-Token` usando el `csrf_token` de `/me`. Debe devolver `204`. Si consultas `/me` otra vez, debe devolver `401`.
 
-[`migrations/0001_core_schema.sql`](migrations/0001_core_schema.sql) define el esquema inicial para proveedores, materiales, saldos, políticas, historia mensual, compras, planes, jobs, recomendaciones, movimientos y auditoría. No importa datos del reto ni crea usuarios demo. El Excel `Hackathon_Datos_Reto_de_Bodegas.xlsx` no está en el workspace.
+Consulta la [guía de sesiones](docs/CORE_SESSION.md), el [OpenAPI de Core](contracts/v1/core.openapi.yaml) y el [contexto del proyecto](docs/PROJECT_CONTEXT.md) para más detalle. El contrato privado definitivo y la integración de Analytics siguen pendientes.
 
-## Seguridad y datos
-
-- Mantener secretos en `.env` local o un secret store; nunca en Git.
-- No tratar las fixtures sintéticas como datos importados ni como resultados reales.
-- Core valida permisos, versiones y workflow; el asistente solo explica evidencia autorizada.
-
-## Estado de revisión
-
-- Rama local: `feature/C01-core-scaffold`.
-- Licencia pendiente de decisión del equipo.
-- Protección clásica de `main` no verificable con la integración GitHub disponible; no hay rulesets publicados.
-- Puntos 2–5 se retoman parcialmente por instrucción del responsable solo para contratos y servicios locales descritos aquí. No modificar Analytics ni Web.
-
+Para detener el entorno y conservar los datos, usa `docker compose down`.

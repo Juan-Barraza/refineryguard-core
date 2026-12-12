@@ -8,7 +8,7 @@ El responsable indicó inicialmente que sus entregables eran los puntos **3, 4 y
 
 > Continua, con el proceso y con el contexto que debes guardar y deja pendiente los puntos dos en adelante.
 
-El 2026-12-11 el responsable retomó parte del alcance: producir los contratos que usarán Web y Analytics, agregar Dockerfile, Compose de PostgreSQL, volumen persistente, migración SQL y red interna. Los contratos y fixtures de Core quedan en este repositorio. La actualización local de Compose activa PostgreSQL 16, el scaffold API, Keycloak y Nginx. Web y Analytics quedan comentados hasta la integración. La actualización de `compose.yaml` queda fuera del commit autorizado, por lo que la versión registrada aún incluye Redis. API de negocio, worker, importación, configuración del realm de Keycloak e integración de Core siguen pendientes.
+El 2026-12-11 el responsable retomó parte del alcance: producir los contratos que usarán Web y Analytics, agregar Dockerfile, Compose de PostgreSQL, volumen persistente, migración SQL y red interna. Los contratos y fixtures de Core quedan en este repositorio. La actualización local de Compose activa PostgreSQL 16, el scaffold API y Nginx. Web y Analytics quedan comentados hasta la integración. El Compose aprobado versiona PostgreSQL, Core y Nginx para el entorno local. API de negocio, worker e integración de Core siguen pendientes. El importador usa el mapeo del Excel original del reto. Para el hackatón se acordó que Core gestionará el inicio de sesión con PostgreSQL cuando se retome el punto 5. Keycloak queda como opción para una etapa posterior.
 
 Los Dockerfiles de Analytics y Web se consumen desde Core. Cualquier commit requiere autorización explícita del responsable. No asumir una licencia del equipo. El tag `contracts-v1.0.0` queda pendiente de revisión de Dev 2/3 y Dev 4.
 
@@ -25,7 +25,7 @@ Objetivo del sistema: detectar riesgo de faltante, recomendar una acción cuanti
 - Los contextos de build disponibles actualmente son `../refineryguard-analytics` y `../frontend_implementation`.
 - Analytics tiene un esqueleto FastAPI con DTO provisionales `series`/`horizon`; **no coincide todavía** con el snapshot del playbook.
 - Web tiene un esqueleto React/TypeScript con pantallas pendientes de integración.
-- No se encontró el Excel del reto en el workspace. No afirmar que fue importado.
+- El Excel no estaba disponible en la primera revisión. El responsable lo entregó después junto con la guía de negocio en Word y el diagrama de despliegue.
 - Docker CLI estaba instalado, pero el daemon no estaba disponible al comprobarlo. No afirmar que Compose se levantó.
 - Falló la creación de un worktree: «An isolated worktree requires a local Git repository with at least one commit.» Tras la instrucción de continuar, se trabaja localmente en `feature/C01-core-scaffold`, sin crear un commit para sortear ese requisito.
 - Al iniciar, las herramientas `memory_recall`, `memory_checkpoint` y `memory_remember` no estaban disponibles. Después se instaló `agent-memory` para Codex; el CLI `recall`/`checkpoint` funciona y el MCP quedó configurado en `.codex/config.toml`, aunque sus herramientas directas no se cargaron en la sesión que hizo esta verificación.
@@ -57,7 +57,17 @@ Core worker -> Analytics /internal/v1/analyze
 Core API    -> Analytics /internal/v1/assistant
 ```
 
+El diagrama refleja el diseño original del playbook. Para la demo, el navegador usará la sesión de Core descrita en el punto 5.
+
 Web nunca llama directamente a Analytics. Analytics no recibe credenciales PostgreSQL ni modifica inventario. La sustitución de stub por motor real debe hacerse mediante `ANALYTICS_URL`.
+
+## Alineación con la guía original del reto
+
+La guía de negocio confirma las reglas RCA/PP/SM y el trabajo por fecha para D/E. La recomendación de referencia al corte sirve para comprobar reglas y datos. Para afirmar mejoras, comparar alternativas con demandas y supuestos de entrega equivalentes y separar desarrollo (dic-2021 a nov-2025) de evaluación (dic-2025 a nov-2026).
+
+El diagrama adjunto describe la topología objetivo. Nginx recibe al navegador, Web consulta Core, Core gobierna PostgreSQL y llama a Analytics por REST privado. El LLM es opcional para explicar resultados. HTTPS y Keycloak/OIDC aparecen en el diseño de despliegue. La demo mantiene la decisión previa de autenticar usuarios en Core con sesiones PostgreSQL.
+
+Con datos validados, Core conecta PostgreSQL, gestiona sesión y permisos, y publica `/readyz`, `/api/v1/me` y las consultas de materiales con stock físico y tránsito separados. Después se conecta Frontend a esas rutas y se acuerda el contrato privado y el worker de Analytics. El scaffold actual sigue en la biblioteca estándar de Go. Fiber permanece como tecnología prevista para la API de negocio.
 
 ## Estado de los cinco puntos de arranque
 
@@ -67,7 +77,7 @@ Web nunca llama directamente a Analytics. Analytics no recibe credenciales Postg
 | 2 | Versiones Go/Python/Node/PostgreSQL, lockfiles, Dockerfiles multi-stage, CI sin secretos | Parcial para el scaffold pedido: Dockerfile Go y PostgreSQL Compose fijados; matriz completa y CI pendientes |
 | 3 | Contrato público OpenAPI, contrato privado de Analytics, fixtures y tag `contracts-v1.0.0` | OpenAPI para Web y contrato provisional de Analytics en Markdown; tag pendiente |
 | 4 | Fixtures de análisis, material, recomendaciones, errores y assistant | Fixtures sintéticas para Web y ejemplos de Analytics en su contrato Markdown |
-| 5 | Compose, importación Excel, usuarios demo y pruebas de contrato/UI | Compose local declara cuatro servicios activos y la migración de arranque. Faltan arranque comprobado, importador, worker, realm, usuarios demo e integración |
+| 5 | Compose, importación Excel, usuarios demo y pruebas de contrato/UI | Compose local declara tres servicios activos y la migración de arranque. Excel real verificado. Core incluye sesiones y consultas de materiales. Quedan el worker y la integración con Frontend y Analytics. |
 
 La estructura de módulos y servicios aún tiene directorios reservados. Las versiones elegidas para los contenedores del scaffold no fijan aún la matriz completa de Go/Python/Node/PostgreSQL ni dependencias de aplicación.
 
@@ -102,9 +112,9 @@ La estructura de módulos y servicios aún tiene directorios reservados. Las ver
 
 #### Docker/PostgreSQL pedidos para Core
 
-- El `compose.yaml` local declara PostgreSQL 16, API Core, Keycloak y Nginx en la red bridge `refineryguard-net`. Web y Analytics quedan comentados. Nginx enruta la API pública y `/auth/`, y resuelve Web al recibir una petición.
-- PostgreSQL usa `postgres_data` y monta `migrations/` de solo lectura. La API espera el healthcheck de PostgreSQL. Keycloak arranca en modo desarrollo con el volumen `keycloak_data`.
-- `docker compose --env-file .env.example config` resuelve los cuatro servicios activos del Compose local. El acceso al motor Docker devolvió permiso denegado. Quedan por comprobar el arranque, la migración y el enrutamiento en ejecución.
+- El `compose.yaml` local declara PostgreSQL 16, API Core y Nginx en la red bridge `refineryguard-net`. Web y Analytics quedan comentados. Nginx enruta la API pública y resuelve Web al recibir una petición. La ruta de Keycloak se retiró del despliegue local.
+- PostgreSQL usa `postgres_data` y monta `migrations/` de solo lectura. La API espera el healthcheck de PostgreSQL.
+- `docker compose --env-file .env.example config` resuelve los tres servicios activos del Compose local. El acceso al motor Docker devolvió permiso denegado. Quedan por comprobar el arranque, la migración y el enrutamiento en ejecución.
 - El archivo `.env.example` documenta las claves de Compose y Git ignora el `.env` local.
 - La migración `0001_core_schema.sql` contiene tablas base, no importa Excel ni crea usuarios demo. Los scripts del entrypoint solo se ejecutan con un volumen de datos vacío; el runner de migraciones persistentes queda pendiente de la API.
 
@@ -161,7 +171,14 @@ Estos puntos registran el diseño del playbook. Para el formato que ofrece Analy
 
 ### Importación y datos
 
-Fuente esperada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`, todavía no suministrada en este workspace.
+El punto 02 del playbook tiene las migraciones 0001–0003 y un importador Go. La [guía de importación](WORKBOOK_IMPORT.md) describe el mapeo, la validación sin base y el modo de carga. El punto 03 privado de Analytics queda pendiente.
+
+- DATA-01 con el Excel original en PostgreSQL 16 aislado: 100 materiales, 100 parámetros, 5.400 filas de historia, 411 compras y 143 planes. Son 90 códigos con 60 meses y 10 nuevos sin historia. La segunda carga devuelve el mismo lote y conserva conteos, saldos y marcas de actualización de materiales.
+- DATA-02 con el Excel original: coinciden las 70 políticas A/B/C, incluso PP teórico decimal, PP operativo, SM y cantidad sugerida. Los 30 códigos D/E conservan cantidad instalada y PP/SM nulos. El rollback por error de reconciliación se comprobó previamente con un caso sintético.
+- MAT-005: stock 1, PP 1, SM 1, compra 0. MAT-018: nuevo, stock 0, PP 2, SM 5, compra 5. MAT-021: stock 0 y tránsito 3 separado, PP 1, SM 6, compra de referencia 0.
+- Compras al corte: 385 recepciones y 26 órdenes abiertas. Se concilió el stock físico con el cierre de noviembre, y el tránsito de Parametros con las líneas abiertas. El Excel original se leyó desde el Escritorio y se usó en una base temporal.
+
+Fuente entregada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`.
 
 | Hoja | Filas esperadas | Destino previsto |
 | --- | ---: | --- |
@@ -183,13 +200,25 @@ Fuente esperada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`, todavía no suministrad
 
 ### Infraestructura local y demo
 
-- Servicios previstos: DB, Keycloak, migraciones, API, worker, Analytics stub, Web y Nginx.
+- Servicios previstos para la demo: PostgreSQL, migraciones, API, worker, Analytics stub, Web y Nginx.
 - El stub no necesita DB de Python y se sustituye por `ANALYTICS_URL`.
 - Migraciones antes de la API; health y readiness separados; configuración de desarrollo identificada como local.
 - Ajustar los contextos relativos a los nombres locales existentes antes de integrar los tres repos.
 - El Compose local publica el puerto de PostgreSQL para desarrollo. Al habilitar Analytics, queda dentro de la red de Compose. Nginx bloquea `/internal/`.
-- Usuarios demo por rol, sin credenciales reales en Git: ADMIN, ADIN, ENGINEERING, PROCUREMENT, WAREHOUSE, MAINTENANCE, MANAGER, AUDITOR.
 - El arranque y smoke deben probar el flujo UI antes del motor real. No confundir respuestas estáticas con análisis real.
+
+### Autenticación del hackatón
+
+Decisión aprobada por el responsable. El primer corte de Core incluye [inicio de sesión, perfil y materiales](CORE_SESSION.md).
+
+- Guardar un hash Argon2id por contraseña con salt aleatorio por cuenta. Provisionar las cuentas demo mediante configuración local y mantener sus credenciales fuera de Git y de los logs.
+- Si se habilita el ingreso por correo, usar un índice ciego `HMAC-SHA-256(clave, correo_normalizado)` con restricción única. Aplicar la misma normalización al provisionar y al ingresar. Recalcular el HMAC para localizar la cuenta y verificar luego la contraseña con Argon2id. El HMAC no permite recuperar el correo. Si la demo no necesita mostrarlo ni enviar mensajes, basta con guardar el índice.
+- Leer la clave de búsqueda de `AUTH_EMAIL_LOOKUP_KEY`. Requerir una clave aleatoria de al menos 32 bytes, codificada en Base64, cuando se habilite el correo. Guardarla fuera de Git y de PostgreSQL. Rechazar una clave ausente o inválida y mantenerla estable durante el entorno. Cambiarla requiere recalcular los índices a partir de los correos originales o volver a provisionar las cuentas demo.
+- En el login, limitar intentos por cuenta y por IP y usar un mensaje genérico para credenciales inválidas. Antes de emitir la sesión, verificar la contraseña, el estado activo de la cuenta y los roles habilitados. Core lee los roles de PostgreSQL.
+- Crear una sesión con vencimiento en PostgreSQL y guardar solo el hash de su identificador aleatorio. La cookie `rg_session` contiene el identificador opaco y usa `HttpOnly`, `SameSite` y `Secure` bajo HTTPS. Validar CSRF en las escrituras e invalidar la sesión en PostgreSQL al cerrar sesión.
+- Definir las rutas de inicio y cierre de sesión en el contrato público al implementar. Mantener `GET /api/v1/me` para identidad y roles. El middleware valida la sesión y el permiso exigido en cada petición protegida. Core comprueba además el permiso sobre el recurso y el estado de la operación cuando corresponda.
+- Preparar como mínimo cuentas demo de Bodega (`WAREHOUSE`) y `ADIN`. Bodega consulta inventario. ADIN puede aprobar una recomendación cuando la transición lo permite. Verificar que el límite de intentos se aplica, que una sesión cerrada deja de funcionar y que Bodega recibe `403` si intenta aprobar directamente por API.
+- El inicio de sesión de la demo usa únicamente Core y PostgreSQL. JWT para usuarios y Keycloak quedan para una etapa posterior. Analytics conserva su autenticación de servicio separada.
 
 ## Reglas para integración posterior, fuera de esta fase
 
@@ -197,8 +226,7 @@ Fuente esperada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`, todavía no suministrad
 - Resultado único por `run_id`; comprobar ID/hash antes de persistir. Cambios de stock o política vuelven la recomendación STALE antes de aprobar.
 - Workflow: PROPOSED -> TECH_VALIDATED cuando corresponda -> ADIN_APPROVED -> BUDGET_APPROVED cuando aplique -> EXECUTED. REJECTED y STALE terminales.
 - Bodega no aprueba; cambios críticos A/B requieren validación; no saltar ADIN. Auditoría con actor, motivo, fecha, versión y antes/después.
-- OIDC Authorization Code + PKCE con Core BFF, sesión server-side, cookie HttpOnly/Secure/SameSite y CSRF en escrituras; no tokens en localStorage.
-- MFA para privilegios, verificación de firma/issuer/audience/exp, autorización por recurso/estado y secretos inyectados.
+- Si se adopta un proveedor de identidad más adelante, evaluar OIDC Authorization Code + PKCE con Core, MFA para roles privilegiados y validación de tokens. Mantener la sesión del navegador en Core y la autorización por recurso y estado.
 - TLS y autenticación de servicio para Analytics; hardening productivo fuera del scaffold.
 
 ## Cómo retomar
@@ -208,9 +236,13 @@ Fuente esperada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`, todavía no suministrad
 3. No convertir carpetas vacías en evidencia de implementación.
 4. Al retomar el punto 2, definir Go/Fiber y matriz de versiones, módulo/dependencias, imágenes y CI.
 5. Al retomar 3–4, cerrar DTO con los otros equipos, validar fixtures y recién entonces preparar el tag contractual.
-6. Al retomar 5, obtener el Excel real y comprobar Docker; implementar y ejecutar importación/Compose/smoke sin declarar pruebas no realizadas.
+6. Al retomar el punto 5, implementar la autenticación demo acordada y comprobar los permisos de Bodega y ADIN. Obtener el Excel real y verificar la importación, el arranque de Compose y el flujo de la demo.
 
-## Evidencia de esta fase
+## Carga HTTP del Excel
+
+Core publica `POST /api/v1/imports/workbook`. La API y la CLI comparten el importador de Excel, las validaciones y la transacción idempotente en PostgreSQL. La ruta recibe una sola parte `file` por multipart, hasta 32 MiB, y se habilita con `WORKBOOK_IMPORT_TOKEN` para tareas administrativas locales. Cuando llegue el login, se revisará el acceso por roles. `cmd/api/main.go` monta el router general de `http/routers` y delega en `http/handlers`.
+
+## Evidencia histórica del scaffold
 
 Validado localmente el 2026-12-11:
 
