@@ -4,6 +4,11 @@ server {
     listen 80;
     absolute_redirect off;
 
+    # Docker may give Core a new IP when its container is recreated.
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    resolver_timeout 2s;
+    set $core_upstream api:${CORE_API_PORT};
+
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-Host $http_host;
     proxy_set_header X-Forwarded-Proto $scheme;
@@ -12,28 +17,28 @@ server {
     proxy_set_header X-Forwarded-Prefix "";
 
     location = /healthz {
-        proxy_pass http://api:${CORE_API_PORT};
+        proxy_pass http://$core_upstream;
     }
 
     location = /readyz {
-        proxy_pass http://api:${CORE_API_PORT};
+        proxy_pass http://$core_upstream;
     }
 
     location = /api/v1/login {
         client_max_body_size 4k;
         limit_req zone=refineryguard_login burst=12 nodelay;
         limit_req_status 429;
-        proxy_pass http://api:${CORE_API_PORT};
+        proxy_pass http://$core_upstream;
     }
 
     location = /api/v1/imports/workbook {
         client_max_body_size 33m;
         proxy_read_timeout 130s;
-        proxy_pass http://api:${CORE_API_PORT};
+        proxy_pass http://$core_upstream;
     }
 
     location ^~ /api/v1/ {
-        proxy_pass http://api:${CORE_API_PORT};
+        proxy_pass http://$core_upstream;
     }
 
     location ^~ /internal/ {
@@ -42,8 +47,6 @@ server {
 
     location / {
         # Resolve on request so Nginx can start with Web disabled.
-        resolver 127.0.0.11 valid=10s ipv6=off;
-        resolver_timeout 2s;
         set $web_upstream web:80;
         proxy_pass http://$web_upstream;
         error_page 502 504 =503 @web_unavailable;
