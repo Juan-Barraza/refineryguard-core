@@ -1,0 +1,101 @@
+{
+  "Catalogo": {
+    "name": "Catalogo",
+    "header_row": 1,
+    "columns": {
+      "code": "id_material",
+      "description": "descripcion",
+      "part_number": "numero_parte",
+      "brand": "marca",
+      "family": "familia",
+      "unit": "unidad",
+      "class": "clase",
+      "equipment_code": "id_equipo",
+      "equipment_type": "tipo_equipo",
+      "code_type": "tipo_codigo",
+      "is_new": "es_nuevo",
+      "registered_on": "fecha_alta",
+      "installed_quantity": "cantidad_instalada",
+      "nominal_lead_days": "tiempo_entrega_dias",
+      "unit_cost_cop": "costo_unitario_cop",
+      "supplier_id": "id_proveedor",
+      "supplier_name": "nombre_proveedor",
+      "qualified_supplier_id": "id_proveedor_homologado"
+    }
+  },
+  "Parametros": {
+    "name": "Parametros",
+    "header_row": 1,
+    "columns": {
+      "material_code": "id_material",
+      "physical_qty": "stock_fisico",
+      "rca": "rata_anual",
+      "theoretical_pp": "pp_teorico",
+      "pp": "punto_pedido",
+      "sm": "stock_maximo",
+      "horizon_years": "horizonte_anios",
+      "suggested_qty": "cantidad_sugerida",
+      "valid_from": "fecha_vigencia",
+      "material_class": "clase",
+      "consumption_36m": "consumo_3_anios",
+      "reported_transit": "compras_pendientes",
+      "reported_position": "posicion_inventario",
+      "reported_installed": "cantidad_instalada",
+      "reported_lead": "tiempo_entrega_dias",
+      "reported_stock_value": "valor_stock_cop"
+    }
+  },
+  "Historico_mensual": {
+    "name": "Historico_mensual",
+    "header_row": 1,
+    "columns": {
+      "material_code": "id_material",
+      "month": "mes",
+      "opening_stock": "stock_inicial",
+      "closing_stock": "stock_final",
+      "receipts": "entradas",
+      "demand": "demanda",
+      "consumption": "consumo",
+      "shortage": "faltante",
+      "in_transit": "en_transito_final",
+      "pp": "pp_historico",
+      "sm": "sm_historico"
+    }
+  },
+  "Compras": {
+    "name": "Compras",
+    "header_row": 1,
+    "columns": {
+      "id": "id_oc",
+      "line": "linea",
+      "material_code": "id_material",
+      "supplier_id": "id_proveedor",
+      "supplier_name": "nombre_proveedor",
+      "origin": "origen_compra",
+      "plan_id": "id_plan",
+      "issued_on": "fecha_emision",
+      "promised_on": "fecha_prometida",
+      "received_on": "fecha_recepcion",
+      "quantity_ordered": "cantidad_ordenada",
+      "quantity_received": "cantidad_recibida",
+      "unit_price_cop": "precio_unitario_cop",
+      "actual_lead_days": "lead_real_dias",
+      "status": "estado"
+    }
+  },
+  "Planes": {
+    "name": "Planes",
+    "header_row": 1,
+    "columns": {
+      "id": "id_plan",
+      "material_code": "id_material",
+      "plan_type": "tipo_plan",
+      "planned_on": "fecha_planificacion",
+      "needed_on": "fecha_programada",
+      "quantity": "cantidad_planificada",
+      "status": "estado",
+      "executed_on": "fecha_ejecucion",
+      "cancelled_on": "fecha_cancelacion"
+    }
+  }
+}
