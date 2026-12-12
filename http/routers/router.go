@@ -66,6 +66,7 @@ func New(cfg Config) http.Handler {
 	mux.HandleFunc("POST /api/v1/recommendations/{recommendationId}/reject", sessions.RequireMutation("recommendations:reject", ops.Decide("reject")))
 	mux.HandleFunc("POST /api/v1/purchase-orders", sessions.RequireMutation("purchases:write", ops.Purchase))
 	mux.HandleFunc("POST /api/v1/purchase-orders/{purchaseOrderId}/events", sessions.RequireMutation("purchases:events", ops.OrderEvent))
+	mux.HandleFunc("GET /api/v1/inventory/movements", sessions.Require(auth.MaterialRead, overview.Movements))
 	mux.HandleFunc("POST /api/v1/inventory/movements", sessions.RequireMutation("inventory:write", ops.Movement))
 	mux.HandleFunc("POST /api/v1/assistant/chat", sessions.RequireMutation(auth.MaterialRead, ops.Chat))
 	mux.Handle("POST /api/v1/imports/workbook", cfg.WorkbookImport)

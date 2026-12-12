@@ -56,7 +56,7 @@ func (a Analyses) Start(w http.ResponseWriter, r *http.Request) {
 func (a Analyses) Get(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("jobId")
 	var parsed pgtype.UUID
-	if len(id) != 36 || parsed.Scan(id) != nil {
+	if id != "latest" && (len(id) != 36 || parsed.Scan(id) != nil) {
 		writeError(w, 404, "JOB_NOT_FOUND", "Trabajo no encontrado.", nil)
 		return
 	}

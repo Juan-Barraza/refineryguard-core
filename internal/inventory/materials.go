@@ -13,7 +13,8 @@ type Materials struct{ DB *pgxpool.Pool }
 const materialSummary = `
 	SELECT m.code, m.supplier_id, jsonb_build_object(
 		'code',m.code,'description',m.description,'class',m.class,'unit',m.unit,
-		'is_new',m.is_new,'installed_quantity',m.installed_quantity,'unit_cost_cop',m.unit_cost_cop,
+		'is_new',m.is_new,'supplier_id',m.supplier_id,'nominal_lead_days',m.nominal_lead_days,
+        'qualified_suppliers',COALESCE((SELECT jsonb_agg(s.supplier_id ORDER BY s.supplier_id) FROM core.material_suppliers s WHERE s.material_code=m.code AND s.is_qualified),'[]'::jsonb),'installed_quantity',m.installed_quantity,'unit_cost_cop',m.unit_cost_cop,
 		'stock_on_hand',a.stock_on_hand,'in_transit',a.in_transit,
         'reserved_qty',res.qty,'available_qty',a.stock_on_hand-res.qty,
 		'inventory_position',a.stock_on_hand+a.in_transit,'updated_at',a.updated_at,
@@ -62,7 +63,7 @@ func (m Materials) Detail(ctx context.Context, code, owner string) (json.RawMess
 			),'[]'::jsonb),
 			'open_orders',coalesce((
 				SELECT jsonb_agg(jsonb_build_object(
-					'id',o.id,'supplier_id',o.supplier_id,'status',o.status,
+					'id',o.id,'version',o.version,'supplier_id',o.supplier_id,'status',o.status,
 					'issued_on',o.issued_on,'promised_on',o.promised_on,
 					'revised_eta',o.revised_eta,'received_on',o.received_on,'items',lines.items
 				) ORDER BY coalesce(o.revised_eta,o.promised_on) NULLS LAST,o.id)

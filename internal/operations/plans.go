@@ -15,6 +15,7 @@ type PlanItem struct {
 }
 
 type PlanChange struct {
+	Reason  string     `json:"reason,omitempty"`
 	Version int        `json:"expected_version,omitempty"`
 	Planned *string    `json:"planned_on,omitempty"`
 	Needed  *string    `json:"needed_on,omitempty"`
@@ -52,7 +53,7 @@ const planJSON = `jsonb_build_object('id',p.id,'planned_on',p.planned_on,'needed
 
 func (s Store) Plan(ctx context.Context, actor Actor, key, id string, input PlanChange) (json.RawMessage, error) {
 	creating := id == ""
-	if !input.valid(creating) {
+	if !input.valid(creating) || (input.Reason != "" && !validReason(input.Reason)) {
 		return nil, ErrInvalid
 	}
 	return s.write(ctx, actor, key, "plan:"+id, input, func(ctx context.Context, tx pgx.Tx) (json.RawMessage, error) {
@@ -151,6 +152,6 @@ func (s Store) Plan(ctx context.Context, actor Actor, key, id string, input Plan
 		if creating {
 			action = "create"
 		}
-		return after, audit(ctx, tx, actor, action, "plan", id, "", version, before, after)
+		return after, audit(ctx, tx, actor, action, "plan", id, input.Reason, version, before, after)
 	})
 }

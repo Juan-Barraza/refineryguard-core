@@ -111,7 +111,7 @@ Todos los usuarios tienen `materials:read` para materiales, dashboard, proveedor
 
 ## 4. Conectar Frontend
 
-Usa rutas relativas `/api/v1`. En `vite.config.ts` integra este bloque en la configuración del servidor y reinicia Vite. El proxy conserva el Host original para que coincida con Origin. Con `changeOrigin: true` el login puede fallar con `403 ORIGIN_FORBIDDEN`.
+Usa rutas relativas `/api/v1`. El frontend ya incluye este proxy en desarrollo y en la vista previa. Puedes cambiar el destino con `CORE_PROXY_TARGET` y reiniciar Vite. El proxy conserva el Host original para que coincida con Origin. Con `changeOrigin: true` el login puede fallar con `403 ORIGIN_FORBIDDEN`.
 
 ```ts
 server: {
@@ -176,6 +176,7 @@ Las rutas siguientes parten de `http://localhost:8088/api/v1`, excepto las dos d
 | `POST /plans/{planId}/reservations/{reservationId}/release` | Mantenimiento, **K V** | 200, libera sin movimiento |
 | `POST /plans/{planId}/reservations/{reservationId}/consume` | Bodega, **K V** | 200, consume y devuelve `movement_id` |
 | `POST /analyses` | `policy:simulate`, **K** | 202, `job_id` y cabecera `Location` |
+| `GET /jobs/latest` | Creador con `policy:simulate` | 200, último trabajo propio con sus parámetros, o 404 si no hay trabajos |
 | `GET /jobs/{jobId}` | Creador del job | 200, estado, resultado o error |
 | `GET /recommendations` | `recommendations:read`, `class`, `priority`, `status` | 200, lista priorizada |
 | `GET /recommendations/{id}` | `recommendations:read` | 200, motivo, propuesta, estado y versión |
@@ -186,6 +187,7 @@ Las rutas siguientes parten de `http://localhost:8088/api/v1`, excepto las dos d
 | `GET /purchase-orders` | Todos, `status` | 200, órdenes y cantidades por línea |
 | `POST /purchase-orders` | Compras, **K** | 201, orden OPEN con versión propia |
 | `POST /purchase-orders/{id}/events` | Compras o Bodega según evento, **K V** | 201, evento y nueva versión de orden |
+| `GET /inventory/movements` | `materials:read` | 200, historial paginado con saldo posterior y responsable |
 | `POST /inventory/movements` | Bodega, **K** | 201, movimiento y saldo posterior |
 | `GET /tasks` | Compras, Admin o Auditor, `status` | 200, OPEN, COMPLETED o CANCELLED |
 | `GET /alerts` | `alerts:read`, `type`, `unread` | 200, JOB_FAILED propios y PURCHASE_DELAY visibles |

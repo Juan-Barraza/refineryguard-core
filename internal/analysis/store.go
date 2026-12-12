@@ -59,6 +59,15 @@ func (s Store) existing(ctx context.Context, actor, key, fingerprint string) (Ac
 
 func (s Store) Get(ctx context.Context, actor, id string) (Job, error) {
 	var job Job
+	if id == "latest" {
+		err := s.DB.QueryRow(ctx, `SELECT id::text FROM core.analysis_jobs WHERE created_by=$1 ORDER BY created_at DESC,id DESC LIMIT 1`, actor).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return job, ErrNotFound
+		}
+		if err != nil {
+			return job, err
+		}
+	}
 	err := s.DB.QueryRow(ctx, `
 		SELECT j.id::text, j.status, j.created_at, j.started_at, j.completed_at, j.version, j.error_payload,
 		       CASE WHEN j.status='SUCCEEDED' THEN COALESCE((
@@ -68,9 +77,12 @@ func (s Store) Get(ctx context.Context, actor, id string) (Job, error) {
             CASE WHEN j.status='SUCCEEDED' THEN COALESCE((
                 SELECT jsonb_agg(core.analysis_indicators(x.item) ORDER BY x.ord)
                 FROM jsonb_array_elements(j.result_payload->'results') WITH ORDINALITY x(item,ord)
-            ),'[]'::jsonb) END, j.as_of::text
+            ),'[]'::jsonb) END, j.as_of::text,
+            jsonb_build_object('iterations',j.request_payload->'iterations','seed',j.request_payload->'seed',
+            'horizon_months',j.request_payload->'horizon_months','model_version',j.result_payload->'model_version',
+            'count',jsonb_array_length(j.request_payload->'materials'))
 		FROM core.analysis_jobs j WHERE j.id=$1::text::uuid AND j.created_by=$2
-	`, id, actor).Scan(&job.ID, &job.Status, &job.CreatedAt, &job.StartedAt, &job.CompletedAt, &job.Version, &job.Error, &job.Result, &job.Indicators, &job.AsOf)
+	`, id, actor).Scan(&job.ID, &job.Status, &job.CreatedAt, &job.StartedAt, &job.CompletedAt, &job.Version, &job.Error, &job.Result, &job.Indicators, &job.AsOf, &job.Parameters)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}

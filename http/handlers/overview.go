@@ -147,3 +147,9 @@ func (o Overview) read(w http.ResponseWriter, r *http.Request, load func(context
 		writeJSON(w, 200, result)
 	}
 }
+
+func (o Overview) Movements(w http.ResponseWriter, r *http.Request) {
+	o.page(w, r, nil, func(ctx context.Context, page, size int64, _ url.Values, _ []string) (json.RawMessage, error) {
+		return o.Store.Movements(ctx, page, size)
+	})
+}

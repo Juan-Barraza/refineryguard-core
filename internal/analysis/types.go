@@ -53,6 +53,7 @@ type Accepted struct {
 }
 
 type Job struct {
+	Parameters json.RawMessage `json:"parameters"`
 	Accepted
 	StartedAt   *time.Time      `json:"started_at"`
 	CompletedAt *time.Time      `json:"completed_at"`

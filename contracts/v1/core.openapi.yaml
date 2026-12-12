@@ -417,6 +417,27 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /jobs/latest:
+    get:
+      tags: [Analyses]
+      operationId: getLatestJob
+      summary: Consulta estado y resultado del último análisis propio
+      description: Requiere policy:simulate. Solo el autor puede consultar el job.
+      responses:
+        '200':
+          description: Estado del job; el resultado aparece al completarse
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /jobs/{jobId}:
     get:
       tags: [Analyses]
@@ -703,6 +724,34 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /inventory/movements:
+    get:
+      tags: [Inventory]
+      operationId: listInventoryMovements
+      summary: Movimientos de inventario del más reciente al más antiguo
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Historial paginado con saldo registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: {type: integer}
+                  page_size: {type: integer}
+                  total: {type: integer}
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InventoryMovement'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
     post:
       tags: [Inventory]
       operationId: createInventoryMovement
@@ -1312,6 +1361,11 @@ components:
       type: object
       required: [as_of, updated_at, currency, capital_cop, service_by_class, critical_shortages_material_months, overdue_purchase_orders, open_purchase_orders, plans_at_risk]
       properties:
+        service: {type: number, nullable: true}
+        active_plans: {type: integer}
+        committed_cop: {type: number}
+        closed: {type: integer}
+        on_time: {type: integer}
         as_of:
           type: string
           format: date
@@ -1344,6 +1398,7 @@ components:
       type: object
       required: [class, service, materials_count]
       properties:
+        shortages: {type: integer}
         class:
           $ref: '#/components/schemas/MaterialClass'
         service:
@@ -1381,6 +1436,9 @@ components:
       type: object
       required: [code, description, class, unit, is_new, installed_quantity, stock_on_hand, reserved_qty, available_qty, in_transit, inventory_position, policy]
       properties:
+        supplier_id: {type: string, nullable: true}
+        nominal_lead_days: {type: integer, nullable: true}
+        qualified_suppliers: {type: array, items: {type: string}}
         code:
           type: string
         description:
@@ -1773,6 +1831,7 @@ components:
       type: object
       required: [material_code, quantity]
       properties:
+        reserved_qty: {type: number, readOnly: true}
         material_code:
           type: string
         quantity:
@@ -1808,6 +1867,7 @@ components:
       type: object
       required: [expected_version]
       properties:
+        reason: {type: string, minLength: 1, maxLength: 2000}
         expected_version:
           type: integer
           minimum: 1
@@ -1874,6 +1934,14 @@ components:
       type: object
       required: [job_id, status, created_at, version, as_of, indicators]
       properties:
+        parameters:
+          type: object
+          properties:
+            horizon_months: {type: integer}
+            count: {type: integer}
+            iterations: {type: integer}
+            seed: {type: integer}
+            model_version: {type: string, nullable: true}
         job_id:
           type: string
           format: uuid
@@ -1934,6 +2002,18 @@ components:
       type: object
       required: [id, material_code, action, quantity, status, priority, reason_codes, requires_technical, version, created_at]
       properties:
+        approvals:
+          type: array
+          readOnly: true
+          items:
+            type: object
+            properties:
+              actor: {type: string}
+              role: {type: string}
+              decision: {type: string, enum: [APPROVED, REJECTED]}
+              version: {type: integer}
+              at: {type: string, format: date-time}
+              reason: {type: string, nullable: true}
         proposed_policy:
           type: object
           nullable: true
@@ -2064,6 +2144,16 @@ components:
       type: object
       required: [id, supplier_id, status, issued_on, promised_on, items]
       properties:
+        version: {type: integer, minimum: 1}
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              event_type: {type: string}
+              reason: {type: string}
+              occurred_at: {type: string, format: date-time}
+              revised_eta: {type: string, format: date, nullable: true}
         id:
           type: string
         supplier_id:
@@ -2274,6 +2364,9 @@ components:
         - type: object
           required: [id, actor_id, balance_after]
           properties:
+            recorded_by: {type: string}
+            description: {type: string}
+            unit: {type: string}
             id:
               type: string
               format: uuid

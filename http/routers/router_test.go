@@ -9,6 +9,8 @@ import (
 func TestWorkflowRoutesRequireSession(t *testing.T) {
 	router := New(Config{WorkbookImport: http.NotFoundHandler()})
 	for _, tc := range []struct{ method, path string }{
+		{"GET", "/jobs/latest"},
+		{"GET", "/inventory/movements"},
 		{"GET", "/alerts"},
 		{"POST", "/alerts/id/read"},
 		{"GET", "/tasks"},
