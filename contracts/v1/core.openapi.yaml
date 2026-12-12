@@ -5,8 +5,7 @@ info:
   description: >-
     Contrato público para la aplicación Web. Web llama únicamente a Core; Core
     autentica, autoriza y conserva la autoridad sobre inventario y workflow.
-    El contrato define la integración prevista y no afirma que todas las rutas
-    estén implementadas en el scaffold actual.
+    Las operaciones de escritura verifican rol, CSRF y las precondiciones del recurso.
 servers:
   - url: /api/v1
     description: Same-origin detrás del proxy de entrada
@@ -280,6 +279,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /plans:
     get:
       tags: [Plans]
@@ -307,10 +310,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
     post:
       tags: [Plans]
       operationId: createPlan
       summary: Crea un plan con sus necesidades de materiales
+      description: Requiere el rol MAINTENANCE. La clave idempotente se aplica por usuario.
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -335,11 +343,14 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /plans/{planId}:
     patch:
       tags: [Plans]
       operationId: updatePlan
       summary: Modifica fechas, estado o cantidades con control de versión
+      description: Requiere MAINTENANCE y la versión actual. Cancelar libera las reservas activas.
       parameters:
         - $ref: '#/components/parameters/PlanId'
         - $ref: '#/components/parameters/CsrfToken'
@@ -366,11 +377,14 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /analyses:
     post:
       tags: [Analyses]
       operationId: startAnalysis
       summary: Encola análisis de materiales usando un snapshot autorizado
+      description: Requiere policy:simulate. La clave idempotente se aplica por usuario y el snapshot queda congelado.
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -407,6 +421,7 @@ paths:
       tags: [Analyses]
       operationId: getJob
       summary: Consulta estado y resultado de un análisis
+      description: Requiere policy:simulate. Solo el autor puede consultar el job.
       parameters:
         - $ref: '#/components/parameters/JobId'
       responses:
@@ -422,6 +437,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /recommendations:
     get:
       tags: [Recommendations]
@@ -457,6 +474,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /recommendations/{recommendationId}:
     get:
       tags: [Recommendations]
@@ -477,11 +498,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /recommendations/{recommendationId}/validate:
     post:
       tags: [Recommendations]
       operationId: validateRecommendation
       summary: Registra validación técnica cuando es requerida
+      description: Requiere ENGINEERING y la versión actual de una propuesta que necesita revisión técnica.
       parameters:
         - $ref: '#/components/parameters/RecommendationId'
         - $ref: '#/components/parameters/CsrfToken'
@@ -508,11 +532,14 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /recommendations/{recommendationId}/approve:
     post:
       tags: [Recommendations]
       operationId: approveRecommendation
       summary: Aprueba según rol, estado y versión vigentes
+      description: ADIN aprueba la recomendación y MANAGER aprueba el presupuesto de compra. Cada etapa requiere un actor distinto.
       parameters:
         - $ref: '#/components/parameters/RecommendationId'
         - $ref: '#/components/parameters/CsrfToken'
@@ -539,11 +566,14 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /recommendations/{recommendationId}/reject:
     post:
       tags: [Recommendations]
       operationId: rejectRecommendation
       summary: Rechaza una propuesta con motivo obligatorio
+      description: Aplica según el rol, el estado y la versión de la recomendación.
       parameters:
         - $ref: '#/components/parameters/RecommendationId'
         - $ref: '#/components/parameters/CsrfToken'
@@ -570,6 +600,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /purchase-orders:
     get:
       tags: [Procurement]
@@ -597,10 +629,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
     post:
       tags: [Procurement]
       operationId: createPurchaseOrder
-      summary: Registra una orden emitida fuera del sistema
+      summary: Emite una orden con aprobación de presupuesto
+      description: Requiere PROCUREMENT, una recomendación por línea y precio dentro del presupuesto aprobado.
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -625,11 +662,16 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /purchase-orders/{purchaseOrderId}/events:
     post:
       tags: [Procurement]
       operationId: addPurchaseOrderEvent
       summary: Agrega promesa revisada, retraso o recepción
+      description: PROCUREMENT revisa promesas y reporta retrasos. WAREHOUSE registra recepciones.
       parameters:
         - $ref: '#/components/parameters/PurchaseOrderId'
         - $ref: '#/components/parameters/CsrfToken'
@@ -642,7 +684,7 @@ paths:
               $ref: '#/components/schemas/PurchaseOrderEventRequest'
       responses:
         '201':
-          description: Evento registrado; la respuesta incluye el saldo resultante
+          description: Evento registrado. En recepciones incluye los saldos por línea.
           content:
             application/json:
               schema:
@@ -657,11 +699,14 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /inventory/movements:
     post:
       tags: [Inventory]
       operationId: createInventoryMovement
       summary: Registra recepción, consumo o ajuste autorizado
+      description: Requiere WAREHOUSE. Los movimientos operativos utilizan la bodega MAIN. La recepción de una OC se registra en su endpoint de eventos.
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -686,11 +731,16 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /assistant/chat:
     post:
       tags: [Assistant]
       operationId: askAssistant
       summary: Consulta asistida con contexto autorizado por Core
+      description: Core autoriza el acceso, obtiene los hechos de PostgreSQL y envía únicamente evidencia autorizada.
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
       requestBody:
@@ -1267,7 +1317,8 @@ components:
             $ref: '#/components/schemas/PlanItem'
     AnalysisMode:
       type: string
-      enum: [OPERATING, BACKTEST]
+      enum: [OPERATING]
+      description: Snapshot operativo. El evaluador de backtest es una integración aparte.
     StartAnalysisRequest:
       type: object
       required: [material_codes, horizon_months, iterations, seed]
@@ -1286,7 +1337,7 @@ components:
         iterations:
           type: integer
           minimum: 1
-          maximum: 5000
+          maximum: 1000
         seed:
           type: integer
           minimum: 0
@@ -1365,6 +1416,11 @@ components:
       type: object
       required: [id, material_code, action, quantity, status, priority, reason_codes, requires_technical, version, created_at]
       properties:
+        budget_unit_cost_cop:
+          type: integer
+          nullable: true
+          minimum: 0
+          description: Tope de precio unitario aprobado en COP.
         id:
           type: string
           format: uuid
@@ -1463,6 +1519,11 @@ components:
       type: object
       required: [reason, expected_version]
       properties:
+        approved_unit_cost_cop:
+          type: integer
+          minimum: 0
+          maximum: 99999999999999
+          description: Obligatorio solo para el presupuesto que aprueba MANAGER.
         reason:
           type: string
           minLength: 1
@@ -1574,8 +1635,12 @@ components:
             $ref: '#/components/schemas/CreatePurchaseOrderItem'
     CreatePurchaseOrderItem:
       type: object
-      required: [material_code, quantity_ordered, unit_price_cop]
+      required: [material_code, quantity_ordered, unit_price_cop, recommendation_id]
       properties:
+        recommendation_id:
+          type: string
+          format: uuid
+          description: Recomendación BUY con presupuesto aprobado para esta línea.
         material_code:
           type: string
         quantity_ordered:
@@ -1597,7 +1662,7 @@ components:
       enum: [PROMISE_REVISED, DELAY_REPORTED, RECEIPT_RECORDED]
     PurchaseOrderEventRequest:
       type: object
-      required: [event_type, occurred_at, reason]
+      required: [event_type, occurred_at, reason, expected_version]
       properties:
         event_type:
           $ref: '#/components/schemas/PurchaseOrderEventType'
@@ -1634,6 +1699,11 @@ components:
         - type: object
           required: [id, actor_id, version]
           properties:
+            balances:
+              type: array
+              description: Movimientos generados por una recepción.
+              items:
+                $ref: '#/components/schemas/InventoryMovement'
             id:
               type: string
               format: uuid
@@ -1693,15 +1763,16 @@ components:
         question:
           type: string
           minLength: 1
-          maxLength: 4000
+          maxLength: 1000
         context:
           type: array
-          maxItems: 100
+          minItems: 1
+          maxItems: 16
           items:
             $ref: '#/components/schemas/AssistantEvidence'
     AssistantEvidence:
       type: object
-      required: [evidence_id, code, facts]
+      required: [evidence_id, code]
       properties:
         evidence_id:
           type: string
@@ -1711,6 +1782,8 @@ components:
           maxLength: 80
         facts:
           type: object
+          deprecated: true
+          description: Campo de compatibilidad. Core recupera los hechos de PostgreSQL.
           maxProperties: 50
           additionalProperties:
             oneOf:

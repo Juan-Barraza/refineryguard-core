@@ -198,8 +198,8 @@ func Provision(ctx context.Context, db *pgxpool.Pool, username, displayName, rol
 	if username == "" || displayName == "" || len([]rune(displayName)) > 100 {
 		return fmt.Errorf("indica usuario y nombre válidos")
 	}
-	if role != "WAREHOUSE" && role != "ADIN" {
-		return fmt.Errorf("el rol debe ser WAREHOUSE o ADIN")
+	if role == "" {
+		return fmt.Errorf("indica el rol de la cuenta")
 	}
 	if len(password) < 12 || len(password) > MaxPasswordBytes {
 		return fmt.Errorf("la contraseña debe tener entre 12 y %d bytes", MaxPasswordBytes)
@@ -228,7 +228,7 @@ func Provision(ctx context.Context, db *pgxpool.Pool, username, displayName, rol
 			return err
 		}
 		if result.RowsAffected() != 1 {
-			return fmt.Errorf("rol no encontrado: aplica la migración 0004")
+			return fmt.Errorf("el rol indicado no existe; verifica las migraciones")
 		}
 		return nil
 	})

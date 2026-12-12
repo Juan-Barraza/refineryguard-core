@@ -15,7 +15,7 @@ import (
 func main() {
 	username := flag.String("username", "", "Usuario nuevo")
 	displayName := flag.String("name", "", "Nombre a mostrar")
-	role := flag.String("role", "", "WAREHOUSE o ADIN")
+	role := flag.String("role", "", "Rol de la cuenta, por ejemplo ADIN, WAREHOUSE o PROCUREMENT")
 	email := flag.String("email", "", "Correo opcional")
 	flag.Parse()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

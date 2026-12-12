@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: refineryguard-postgres
+    container_name: ${POSTGRES_CONTAINER_NAME:-refineryguard-postgres}
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -23,7 +23,7 @@ services:
     build:
       context: .
       dockerfile: infra/Dockerfile
-    container_name: refineryguard-api
+    container_name: ${API_CONTAINER_NAME:-refineryguard-api}
     environment:
       HTTP_ADDR: "0.0.0.0:${APP_PORT}"
       DB_USER: ${DB_USER}
@@ -33,6 +33,8 @@ services:
       DB_PORT: '5432'
       DB_SSLMODE: ${DB_SSLMODE:-disable}
       WORKBOOK_IMPORT_TOKEN: ${WORKBOOK_IMPORT_TOKEN:-}
+      ANALYTICS_URL: ${ANALYTICS_URL:-http://analytics:8001}
+      ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:-}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_EMAIL_LOOKUP_KEY: ${AUTH_EMAIL_LOOKUP_KEY:-}
     ports:
@@ -43,18 +45,46 @@ services:
       postgres:
         condition: service_healthy
 
-  # analytics:
-  #   build:
-  #     context: ${ANALYTICS_CONTEXT}
-  #   environment:
-  #     ANALYTICS_TOKEN: ${ANALYTICS_TOKEN}
-  #   networks:
-  #     - refineryguard-net
-  #   healthcheck:
-  #     test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/readyz', timeout=3).close()"]
-  #     interval: 20s
-  #     timeout: 5s
-  #     retries: 5
+  worker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    entrypoint: ["/app/refineryguard-worker"]
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_PORT: '5432'
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+      ANALYTICS_URL: ${ANALYTICS_URL:-http://analytics:8001}
+      ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:-}
+      ANALYTICS_TIMEOUT: ${ANALYTICS_TIMEOUT:-120s}
+      ANALYTICS_RETRY_BACKOFF: ${ANALYTICS_RETRY_BACKOFF:-2s}
+    networks:
+      - refineryguard-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  analytics:
+    build:
+      context: ${ANALYTICS_CONTEXT:-../refineryguard-analytics}
+    env_file:
+      - path: ${ANALYTICS_ENV_FILE:-../refineryguard-analytics/.env}
+        required: false
+    environment:
+      ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:-}
+      LLM_ENABLED: ${ANALYTICS_LLM_ENABLED:-0}
+    ports:
+      - "127.0.0.1:${ANALYTICS_PORT:-8001}:8001"
+    networks:
+      - refineryguard-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/readyz', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
 
   # web:
   #   build:

@@ -47,6 +47,7 @@ func run() error {
 		Handler: routers.New(routers.Config{
 			Database: db, Auth: sessionService, SecureCookie: secureCookie(),
 			WorkbookImport: handlers.NewWorkbookImport(dsn, os.Getenv("WORKBOOK_IMPORT_TOKEN")),
+			AnalyticsURL:   os.Getenv("ANALYTICS_URL"), AnalyticsToken: os.Getenv("ANALYTICS_TOKEN"),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       45 * time.Second,

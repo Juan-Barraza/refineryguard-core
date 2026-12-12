@@ -146,6 +146,17 @@ func (s *Sessions) Require(permission string, next http.HandlerFunc) http.Handle
 	}
 }
 
+func (s *Sessions) RequireMutation(permission string, next http.HandlerFunc) http.HandlerFunc {
+	return s.Require(permission, func(w http.ResponseWriter, r *http.Request) {
+		current := r.Context().Value(sessionKey{}).(requestSession)
+		if !s.allowOrigin(r) || !auth.VerifyCSRF(current.profile, r.Header.Get("X-CSRF-Token")) {
+			writeError(w, 403, "CSRF_INVALID", "La solicitud necesita un token CSRF válido.", nil)
+			return
+		}
+		next(w, r)
+	})
+}
+
 func (s *Sessions) Me(w http.ResponseWriter, r *http.Request) {
 	current := r.Context().Value(sessionKey{}).(requestSession)
 	writeJSON(w, 200, current.profile)
