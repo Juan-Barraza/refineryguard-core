@@ -26,7 +26,9 @@ Para detener solo Analytics, usa `docker compose stop analytics`.
 
 El worker usa `ANALYTICS_URL=http://analytics:8001` y el mismo `ANALYTICS_TOKEN` que Analytics. Las pruebas de la API pública entran por Nginx. [Guía de análisis](CORE_ANALYSIS.md)
 
-Para probar el proveedor real, pon `ANALYTICS_LLM_ENABLED=1` en el `.env` de Core y vuelve a ejecutar `docker compose up -d analytics`. Compose lee por defecto las credenciales y el modelo desde `../refineryguard-analytics/.env`. Configura `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta` para el cliente nativo `generateContent`. Usa evidencia inventada marcada como `demo` o `invented`. Las evidencias del reto, marcadas `challenge`, usan la explicación local. El análisis de inventario funciona con el proveedor desactivado.
+Para probar el proveedor real, pon `ANALYTICS_LLM_ENABLED=1` en el `.env` de Core y vuelve a ejecutar `docker compose up -d analytics`. Compose lee por defecto las credenciales y el modelo desde `../refineryguard-analytics/.env`. Configura `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta` para el cliente nativo `generateContent`. Usa evidencia inventada marcada como `demo` o `invented`. Con `ANALYTICS_LLM_ENABLED=1` el chat público también usa Gemini para la evidencia del reto. Para mantener esa evidencia en modo local, configura `ANALYTICS_LLM_ALLOW_CHALLENGE=0`. Analytics envía al proveedor un tema y hechos numéricos con alias. El chat público devuelve `provider` y la API privada indica el origen en `X-Assistant-Provider`. El análisis de inventario funciona con el proveedor desactivado.
+
+Para probar Core → Analytics → Gemini por Nginx, ejecuta `pwsh -NoProfile -File scripts/test_analysis_compose.ps1 -LiveAssistant`. Usa un PostgreSQL temporal con datos inventados y requiere la configuración del proveedor de Analytics.
 
 ### Pruebas de aceptación de Core
 

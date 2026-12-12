@@ -42,7 +42,7 @@ Las rutas de la tabla llevan el prefijo `/api/v1`. El botón **Rechazar** de la 
 
 - Como MAINTENANCE, crea por `POST /api/v1/plans` y actualiza por `PATCH /api/v1/plans/{id}`. El body de actualización requiere `expected_version`. Cancelar libera las reservas activas.
 - Como WAREHOUSE, registra consumos, ajustes u otras recepciones por `POST /api/v1/inventory/movements`. La operación usa la bodega `MAIN`. Si se trata de una orden, usa su evento de recepción. El saldo se verifica dentro de la transacción.
-- `POST /api/v1/assistant/chat` recibe una pregunta y referencias de materiales. Core reconstruye los hechos desde PostgreSQL y devuelve las citas. El servicio usa el modo local para los datos del reto.
+- `POST /api/v1/assistant/chat` recibe una pregunta y referencias de materiales. Core reconstruye los hechos desde PostgreSQL y devuelve las citas. La respuesta indica `provider: "gemini"` al generar con Gemini o `provider: "local"` al explicar localmente. `ANALYTICS_LLM_ENABLED=1` activa Gemini en Compose y `ANALYTICS_LLM_ALLOW_CHALLENGE=0` conserva el modo local para el reto.
 
 Para creaciones, eventos y movimientos indica una `Idempotency-Key` de 8 a 128 caracteres. Repite la clave y el cuerpo exacto para obtener la respuesta original. Para una acción nueva, usa una clave nueva. En actualizaciones y aprobaciones conserva la versión que devuelve la API.
 

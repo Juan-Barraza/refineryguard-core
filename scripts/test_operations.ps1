@@ -149,5 +149,5 @@ $chat = Expect (Send POST '/api/v1/assistant/chat' @{
     question='¿Cuál es el stock de este material?'
     context=@(@{evidence_id='material:demo';code='OPS-BUY';facts=@{stock=999999}})
 } $wh) 200 'Asistente autorizado'
-Assert ($chat.evidence_ids.Count -eq 1 -and $chat.evidence_ids[0] -eq 'material:demo' -and $chat.answer -notmatch '999999') 'El asistente usó datos del cliente o devolvió una cita inválida.'
+Assert ($chat.provider -eq 'local' -and $chat.evidence_ids.Count -eq 1 -and $chat.evidence_ids[0] -eq 'material:demo' -and $chat.answer -notmatch '999999') 'El asistente usó datos del cliente o devolvió una cita inválida.'
 Write-Host 'Operaciones aprobadas: planes y reservas, compra con presupuesto, retrasos, recepción, concurrencia y asistente.'

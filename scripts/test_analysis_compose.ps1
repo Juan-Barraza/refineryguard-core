@@ -1,7 +1,7 @@
 #Requires -Version 7
 [CmdletBinding()]
 param([int]$DbPort = 15439, [int]$CorePort = 18084, [int]$GatewayPort = 18089, [int]$AnalyticsPort = 18085,
-      [string]$WorkbookPath, [string]$NewmanPath)
+      [string]$WorkbookPath, [string]$NewmanPath, [switch]$LiveAssistant)
 
 $ErrorActionPreference = 'Stop'
 $stamp = [Guid]::NewGuid().ToString('N').Substring(0, 8)
@@ -26,10 +26,16 @@ $testEnvironment = @{
     ANALYTICS_PORT = "$AnalyticsPort"
     ANALYTICS_ENV_FILE = './.cache/analysis-test-no-secrets.env'
     ANALYTICS_LLM_ENABLED = '0'
+    ANALYTICS_LLM_ALLOW_CHALLENGE = '0'
     ANALYTICS_URL = 'http://analytics:8001'
     ANALYTICS_TIMEOUT = '120s'
     ANALYTICS_RETRY_BACKOFF = '150ms'
     AUTH_DEMO_PASSWORD = [Guid]::NewGuid().ToString('N')
+}
+if ($LiveAssistant) {
+    $testEnvironment.ANALYTICS_ENV_FILE = (Resolve-Path (Join-Path $root '../refineryguard-analytics/.env')).Path
+    $testEnvironment.ANALYTICS_LLM_ENABLED = '1'
+    $testEnvironment.ANALYTICS_LLM_ALLOW_CHALLENGE = '1'
 }
 $testEnvironment.DATABASE_URL = "postgresql://rg_test:$($testEnvironment.DB_PASSWORD)@127.0.0.1:$DbPort/rg_test?sslmode=disable"
 $previous = @{}
@@ -117,6 +123,17 @@ VALUES ('PART-NEW','C',1,1,3,'2027-05-01',1);
     $warehouseLogin = Call POST '/api/v1/login' @{identifier='warehouse-smoke'; password=$env:AUTH_DEMO_PASSWORD} $warehouse
     Assert ($login.Status -eq 200 -and $otherLogin.Status -eq 200 -and $warehouseLogin.Status -eq 200) 'Login de prueba falló.'
     $csrf = $login.Data.csrf_token
+    if ($LiveAssistant) {
+        $reply = Call POST '/api/v1/assistant/chat' @{
+            question='¿Cuál es el stock de este material?'
+            context=@(@{evidence_id='material:live-probe';code='PART-NEW';facts=@{stock=999999}})
+        } $session @{'X-CSRF-Token'=$csrf}
+        $ok = ($reply.Status -eq 200 -and $reply.Data.provider -eq 'gemini' -and
+            'material:live-probe' -in $reply.Data.evidence_ids -and $reply.Data.answer -notmatch '999999')
+        Assert $ok "El chat público no confirmó Gemini (HTTP $($reply.Status), proveedor $($reply.Data.provider), código $($reply.Data.code))."
+        Write-Host 'Chat público verificado por Nginx: Core recupera evidencia, Gemini responde y Core devuelve la cita original.'
+        return
+    }
     Assert ((StartJob 42 'anon' $anonymous '').Status -eq 401) 'Falta autenticación en POST analyses.'
     Assert ((StartJob 42 'warehouse' $warehouse $warehouseLogin.Data.csrf_token).Status -eq 403) 'Bodega no debe poder simular.'
     Assert ((StartJob 42 'csrf' $session 'bad').Status -eq 403) 'Falta validación CSRF.'

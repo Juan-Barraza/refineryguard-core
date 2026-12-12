@@ -17,7 +17,7 @@ Core llama al servicio por la red privada mediante `http://analytics:8001`. En a
 
 - **401:** token ausente o inválido, con `WWW-Authenticate: Bearer`.
 - **422:** validación del esquema o del snapshot. En el asistente, `detail` puede ser una lista de errores o un mensaje de rechazo de evidencia.
-- **503:** respuesta explícita del asistente si el proveedor de explicaciones no está disponible. Core puede mostrar una explicación determinista con la evidencia que ya tiene.
+- **503:** respuesta explícita del asistente si el proveedor de explicaciones no está disponible. Analytics usa una explicación local al agotar los reintentos por cuota y marca esa respuesta con `LLM_RATE_LIMIT`.
 
 ## Decisiones para armar el snapshot
 
@@ -41,7 +41,7 @@ Core llama al servicio por la red privada mediante `http://analytics:8001`. En a
 
 Enviar `schema_version: "1.0"`, `request_id`, `question` y de 1 a 16 evidencias. Cada evidencia que admite Analytics es plana. Usa los campos y `reason_codes` del esquema privado y conserva `evidence_id` para relacionar la cita. El contexto de la fixture pública de Core usa un formato distinto y necesita traducción antes de enviarse.
 
-Marca la evidencia derivada del Excel del reto como `source: "challenge"`. Analytics usa la explicación local para esa fuente. Core aplica sus permisos antes de construir la evidencia y comprueba que el `request_id` y las citas de la salida correspondan a lo enviado.
+Marca la evidencia derivada del Excel del reto como `source: "challenge"`. Analytics usa la explicación local por defecto. Cuando se habilita `LLM_ALLOW_CHALLENGE=1` junto a `LLM_ENABLED=1`, puede explicar esa evidencia con Gemini. `X-Assistant-Provider` informa el origen de la respuesta. Core aplica sus permisos antes de construir la evidencia y comprueba que el `request_id` y las citas de la salida correspondan a lo enviado.
 
 ## Sincronización
 

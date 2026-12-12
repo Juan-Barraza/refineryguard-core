@@ -303,6 +303,7 @@
                   "pm.test(\"Respuesta y cita de Core\", () => {",
                   "    const out = pm.response.json();",
                   "    pm.expect(out.evidence_ids).to.deep.equal([\"material:postman\"]);",
+                  "    pm.expect([\"gemini\", \"local\"]).to.include(out.provider);",
                   "    pm.expect(out.answer).to.be.a(\"string\").and.not.include(\"999999\");",
                   "});"
                 ]
