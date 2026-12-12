@@ -17,18 +17,42 @@ variable "db_instance_class" {
 }
 variable "core_image" { type = string }
 variable "analytics_image" { type = string }
-variable "certificate_arn" { type = string }
-variable "zone_id" { type = string }
-variable "api_hostname" { type = string }
+variable "certificate_arn" {
+  type    = string
+  default = null
+}
+variable "zone_id" {
+  type    = string
+  default = null
+}
+variable "api_hostname" {
+  type    = string
+  default = null
+}
 variable "web_origin" {
-  type = string
+  type    = string
+  default = null
   validation {
-    condition     = can(regex("^https://[a-z0-9.-]+$", var.web_origin))
+    condition     = var.web_origin == null || can(regex("^https://[a-z0-9.-]+$", var.web_origin))
     error_message = "Use a single HTTPS origin without a trailing slash."
   }
 }
-variable "analytics_token_secret_arn" { type = string }
-variable "app_db_password_secret_arn" { type = string }
+variable "analytics_token_secret_arn" {
+  type    = string
+  default = null
+  validation {
+    condition     = var.analytics_token_secret_arn == null || can(regex("^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:[^:]+$", var.analytics_token_secret_arn))
+    error_message = "Use a complete Secrets Manager ARN or omit this value."
+  }
+}
+variable "app_db_password_secret_arn" {
+  type    = string
+  default = null
+  validation {
+    condition     = var.app_db_password_secret_arn == null || can(regex("^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:[^:]+$", var.app_db_password_secret_arn))
+    error_message = "Use a complete Secrets Manager ARN or omit this value."
+  }
+}
 variable "gemini_secret_arn" {
   type    = string
   default = null

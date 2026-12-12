@@ -1,17 +1,20 @@
 # RefineryGuard en AWS y Vercel
 
-Terraform aprovisiona una VPC en dos zonas con salida NAT por zona. Un ALB HTTPS publica Core. ECS Fargate ejecuta Core, el worker y Analytics en servicios independientes sin IP pública. Core encuentra Analytics por Cloud Map y lo autentica mediante un token de servicio. PostgreSQL 16 corre en RDS privado Multi-AZ, cifrado, con respaldos automáticos y protección contra borrado. El worker comparte la imagen de Core y usa otro punto de entrada.
+Terraform aprovisiona una VPC en dos zonas con salida NAT por zona. Un ALB (HTTPS con dominio si se configura `certificate_arn`, o HTTP por defecto en el DNS del ALB si se omite) publica Core. ECS Fargate ejecuta Core, el worker y Analytics en servicios independientes sin IP pública. Core encuentra Analytics por Cloud Map y lo autentica mediante un token de servicio. PostgreSQL 16 corre en RDS privado Multi-AZ, cifrado, con respaldos automáticos y protección contra borrado. El worker comparte la imagen de Core y usa otro punto de entrada.
 
 | Módulo | Recursos |
 | --- | --- |
 | `modules/vpc` | VPC, subredes públicas y privadas, rutas y NAT |
 | `modules/ecs` | Definición de tarea, rol de ejecución, logs y servicio opcional para Core, worker, Analytics y migración |
 | `modules/rds` | PostgreSQL, grupo de subredes y parámetros |
+| `modules/secrets` | Entradas de Secrets Manager para token y contraseña de aplicación, con ARN para ECS |
 | Raíz | HTTPS con ACM, DNS en Route 53, reglas de red y descubrimiento privado |
+
+[Publicación en ECR y variables por servicio](../../docs/REGISTRY_AND_ENV.md)
 
 ## Preparación
 
-Usa una zona pública de Route 53 y un certificado ACM emitido para la API en la misma región que el ALB. Crea o selecciona un bucket S3 de estado con versionado, cifrado y acceso restringido. Usa ECR con las imágenes AMD64 de Core y Analytics identificadas por digest. La imagen de Core debe incluir el Dockerfile y la migración de esta versión.
+Usa una zona pública de Route 53 y un certificado ACM emitido para la API en la misma región que el ALB si vas a publicar con dominio propio y HTTPS; si los omites (`certificate_arn`, `zone_id` y `api_hostname`), Terraform expone Core por HTTP (`:80`) usando el DNS del ALB (`api_origin`) para entornos sin dominio. Crea o selecciona un bucket S3 de estado con versionado, cifrado y acceso restringido. Usa ECR con las imágenes AMD64 de Core y Analytics identificadas por digest. La imagen de Core debe incluir el Dockerfile y la migración de esta versión.
 
 Desde la raíz de Core, puedes preparar las imágenes en repositorios ECR existentes con estos comandos. Define `AWS_REGION`, `ECR_REGISTRY` y un `RELEASE_TAG` único antes de ejecutarlos.
 
@@ -23,7 +26,7 @@ aws ecr describe-images --repository-name refineryguard-core --image-ids imageTa
 aws ecr describe-images --repository-name refineryguard-analytics --image-ids imageTag="$RELEASE_TAG" --query 'imageDetails[0].imageDigest' --output text
 ```
 
-Crea en Secrets Manager el token compartido de Analytics y una contraseña fuerte para el rol `rg_app`. Cada valor debe ser un secreto de texto plano independiente, cifrado con la clave administrada por Secrets Manager. RDS administra la contraseña de `rg_migrator` y la tarea de migración la recibe por separado. Terraform solo recibe ARN. Para crear la primera cuenta ADMIN, agrega el ARN opcional `bootstrap_password_secret_arn` con una contraseña de producción distinta y define `bootstrap_username`. Retira ese ARN de la configuración después de la inicialización.
+Por defecto el módulo de secretos crea las entradas del token de Analytics y de la contraseña de `rg_app`. Si ya existen, puedes indicar sus ARN en `analytics_token_secret_arn` y `app_db_password_secret_arn` para reutilizarlas. Guarda un valor de texto sin JSON en cada entrada usando la consola de Secrets Manager. Usa la clave administrada por Secrets Manager. RDS administra su propio secreto de migración. Terraform conecta los ARN con ECS y los valores se mantienen en Secrets Manager. Para crear la primera cuenta ADMIN, agrega el ARN opcional `bootstrap_password_secret_arn` con una contraseña de producción distinta y define `bootstrap_username`. Retira ese ARN de la configuración después de la inicialización.
 
 Gemini es opcional. Configura `gemini_secret_arn` y `gemini_model` si lo habilitas. El envío de evidencia de inventario al proveedor permanece desactivado con `LLM_ALLOW_CHALLENGE=0`.
 
@@ -37,7 +40,9 @@ terraform plan -out=production.tfplan
 terraform apply production.tfplan
 ```
 
-La primera aplicación crea la infraestructura y deja los servicios en escala cero. Ejecuta la tarea de migración en esa misma región. El ejemplo usa Bash y AWS CLI. Configura la región de AWS CLI antes de ejecutarlo.
+Reemplaza los dos digests de ejemplo por las referencias que imprime el script de publicación. Puedes omitir `web_origin` hasta que exista Frontend. Para usar el DNS HTTP del ALB, omite también `certificate_arn`, `api_hostname` y `zone_id`.
+
+La primera aplicación crea la infraestructura y deja los servicios en escala cero. Ejecuta `terraform output -json service_secret_arns` para identificar los secretos y guarda sus valores en Secrets Manager antes de ejecutar la tarea de migración. Si reutilizas secretos, confirma que ya tienen un valor vigente. Luego ejecuta la tarea en esa misma región. El ejemplo usa Bash y AWS CLI. Configura la región de AWS CLI antes de ejecutarlo.
 
 ```bash
 set -euo pipefail
@@ -55,7 +60,7 @@ status=$(aws ecs describe-tasks --cluster "$cluster" --tasks "$task" \
 test "$status" = 0
 ```
 
-La tarea aplica las migraciones faltantes en orden, conserva las ya aplicadas y da a `rg_app` acceso de operación sin permisos de esquema. Activa `start_services = true`, revisa el plan y aplica. Comprueba `/readyz` por HTTPS, una sesión desde Vercel y un análisis hasta `SUCCEEDED`. Registra el digest de ambas imágenes.
+La tarea aplica las migraciones faltantes en orden, conserva las ya aplicadas y da a `rg_app` acceso de operación sin permisos de esquema. Activa `start_services = true`, revisa el plan y aplica. Comprueba `/readyz` en `api_origin` (HTTPS si configuraste dominio/ACM, o HTTP sobre el DNS del ALB), una sesión desde Vercel y un análisis hasta `SUCCEEDED`. Registra el digest de ambas imágenes.
 
 ## Vercel
 
