@@ -25,6 +25,7 @@ type ChatRequest struct {
 }
 
 type ChatResponse struct {
+	Provider    string   `json:"provider"`
 	Answer      string   `json:"answer"`
 	EvidenceIDs []string `json:"evidence_ids"`
 	Warnings    []string `json:"warnings"`
@@ -168,6 +169,15 @@ func (a Assistant) Chat(ctx context.Context, input ChatRequest, includeAnalysis 
 		}
 		decoded.EvidenceIDs[i] = id
 		delete(aliases, alias)
+	}
+	decoded.Provider = response.Header.Get("X-Assistant-Provider")
+	switch decoded.Provider {
+	case "local", "gemini":
+	case "":
+		// Analytics releases before provider reporting served challenge evidence locally.
+		decoded.Provider = "local"
+	default:
+		return result, ErrUnavailable
 	}
 	return decoded.ChatResponse, nil
 }

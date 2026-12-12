@@ -52,6 +52,10 @@ def synchronize(source: Path) -> dict[Path, str]:
         unauthorized["content"] = {"application/json": {"schema": detail_ref}}
 
     assistant = spec["paths"]["/internal/v1/assistant"]["post"]["responses"]
+    assistant["200"]["headers"] = {"X-Assistant-Provider": {
+        "description": "Proveedor utilizado para generar la respuesta, cuando Analytics reporta su origen.",
+        "schema": {"type": "string", "enum": ["local", "gemini"]},
+    }}
     validation = assistant["422"]["content"]["application/json"]
     validation["schema"] = {"oneOf": [validation["schema"], detail_ref]}
     assistant["503"]["content"] = {"application/json": {"schema": detail_ref}}

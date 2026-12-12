@@ -1792,8 +1792,12 @@ components:
               - type: boolean
     AssistantChatResponse:
       type: object
-      required: [answer, evidence_ids, warnings]
+      required: [answer, evidence_ids, warnings, provider]
       properties:
+        provider:
+          type: string
+          enum: [local, gemini]
+          description: Servicio que generó la respuesta entregada.
         answer:
           type: string
         evidence_ids:
