@@ -45,7 +45,7 @@ func run() error {
 	server := &http.Server{
 		Addr: httpAddress(),
 		Handler: routers.New(routers.Config{
-			Database: db, Auth: sessionService, SecureCookie: secureCookie(),
+			Database: db, Auth: sessionService, SecureCookie: secureCookie(), WebOrigin: os.Getenv("AUTH_WEB_ORIGIN"),
 			WorkbookImport: handlers.NewWorkbookImport(dsn, os.Getenv("WORKBOOK_IMPORT_TOKEN")),
 			AnalyticsURL:   os.Getenv("ANALYTICS_URL"), AnalyticsToken: os.Getenv("ANALYTICS_TOKEN"),
 		}),

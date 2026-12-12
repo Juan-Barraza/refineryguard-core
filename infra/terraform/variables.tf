@@ -1,0 +1,55 @@
+variable "region" { type = string }
+variable "name" {
+  type    = string
+  default = "refineryguard"
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{1,19}[a-z0-9]$", var.name))
+    error_message = "Use 3 to 21 lowercase letters, digits or hyphens, starting with a letter."
+  }
+}
+variable "vpc_cidr" {
+  type    = string
+  default = "10.42.0.0/16"
+}
+variable "db_instance_class" {
+  type    = string
+  default = "db.t4g.medium"
+}
+variable "core_image" { type = string }
+variable "analytics_image" { type = string }
+variable "certificate_arn" { type = string }
+variable "zone_id" { type = string }
+variable "api_hostname" { type = string }
+variable "web_origin" {
+  type = string
+  validation {
+    condition     = can(regex("^https://[a-z0-9.-]+$", var.web_origin))
+    error_message = "Use a single HTTPS origin without a trailing slash."
+  }
+}
+variable "analytics_token_secret_arn" { type = string }
+variable "app_db_password_secret_arn" { type = string }
+variable "gemini_secret_arn" {
+  type    = string
+  default = null
+}
+variable "gemini_model" {
+  type    = string
+  default = ""
+}
+variable "gemini_base_url" {
+  type    = string
+  default = "https://generativelanguage.googleapis.com/v1beta"
+}
+variable "bootstrap_password_secret_arn" {
+  type    = string
+  default = null
+}
+variable "bootstrap_username" {
+  type    = string
+  default = "admin"
+}
+variable "start_services" {
+  type    = bool
+  default = false
+}

@@ -19,10 +19,11 @@ import (
 type Sessions struct {
 	auth   *auth.Service
 	secure bool
+	origin string
 }
 
-func NewSessions(service *auth.Service, secureCookie bool) *Sessions {
-	return &Sessions{auth: service, secure: secureCookie}
+func NewSessions(service *auth.Service, secureCookie bool, origin string) *Sessions {
+	return &Sessions{auth: service, secure: secureCookie, origin: origin}
 }
 
 type sessionKey struct{}
@@ -51,6 +52,9 @@ func (s *Sessions) allowOrigin(r *http.Request) bool {
 		return false
 	}
 	value := r.Header.Get("Origin")
+	if value == s.origin && s.origin != "" {
+		return true
+	}
 	if value == "" {
 		return true // Direct API clients may omit Origin.
 	}

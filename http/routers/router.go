@@ -15,6 +15,7 @@ type Config struct {
 	Database       *pgxpool.Pool
 	Auth           *auth.Service
 	SecureCookie   bool
+	WebOrigin      string
 	WorkbookImport http.Handler
 	AnalyticsURL   string
 	AnalyticsToken string
@@ -22,7 +23,7 @@ type Config struct {
 
 func New(cfg Config) http.Handler {
 	mux := http.NewServeMux()
-	sessions := handlers.NewSessions(cfg.Auth, cfg.SecureCookie)
+	sessions := handlers.NewSessions(cfg.Auth, cfg.SecureCookie, cfg.WebOrigin)
 	analyses := handlers.Analyses{Store: analysis.Store{DB: cfg.Database}}
 	overview := handlers.Overview{Store: inventory.Overview{DB: cfg.Database}}
 	opsStore := operations.Store{DB: cfg.Database}

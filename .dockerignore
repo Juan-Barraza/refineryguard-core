@@ -1,4 +1,5 @@
 .git
+infra/terraform
 .agent-memory
 agent-memory.md
 AGENTS.md

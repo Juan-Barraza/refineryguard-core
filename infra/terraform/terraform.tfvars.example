@@ -1,0 +1,10 @@
+region                      = "us-east-1"
+core_image                  = "123456789012.dkr.ecr.us-east-1.amazonaws.com/refineryguard-core@sha256:REPLACE"
+analytics_image             = "123456789012.dkr.ecr.us-east-1.amazonaws.com/refineryguard-analytics@sha256:REPLACE"
+certificate_arn             = "arn:aws:acm:us-east-1:123456789012:certificate/REPLACE"
+zone_id                     = "ZREPLACE"
+api_hostname                = "api.example.com"
+web_origin                  = "https://app.example.com"
+analytics_token_secret_arn  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:rg-analytics-REPLACE"
+app_db_password_secret_arn  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:rg-app-db-REPLACE"
+start_services              = false

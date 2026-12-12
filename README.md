@@ -6,6 +6,8 @@ API Go para inventario, análisis y aprobaciones. El navegador usa Core a travé
 
 [Arranque](#1-arranque-local) · [Usuarios y Excel](#2-usuarios-y-excel) · [Roles](#3-roles-y-permisos) · [Frontend](#4-conectar-frontend) · [Rutas](#5-endpoints) · [Postman](#6-flujo-en-postman) · [Reservas](#7-planes-y-reservas) · [Políticas](#8-aplicar-una-política) · [Pruebas](#10-pruebas-y-diagnóstico)
 
+[Indicadores de Analytics](docs/ANALYSIS_INDICATORS.md) · [Infraestructura AWS y Vercel](infra/terraform/README.md)
+
 ## 1. Arranque local
 
 Necesitas Docker con Compose v2 compatible con `env_file.required`, Go 1.26 para las herramientas locales y PowerShell 7 (`pwsh`, también en macOS/Linux) para los scripts. Ejecuta los comandos desde la carpeta que contiene `compose.yaml`. La estructura esperada es
@@ -44,15 +46,16 @@ docker compose up -d --wait postgres
 docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM core.schema_migrations ORDER BY version;"'
 ```
 
-**Volumen nuevo**. PostgreSQL carga [las migraciones](migrations/) automáticamente. Deben aparecer `0001` a `0007`. Salta al arranque de servicios si ya las tienes.
+**Volumen nuevo**. PostgreSQL carga [las migraciones](migrations/) automáticamente. Deben aparecer `0001` a `0008`. Salta al arranque de servicios si ya las tienes.
 
-**Volumen existente**. Ejecuta únicamente las que falten en orden. Si ya estás en `0006`, ejecuta solo la última línea. Para versiones anteriores a `0003` consulta la [guía de ingesta](docs/WORKBOOK_IMPORT.md). Conserva el volumen.
+**Volumen existente**. Ejecuta únicamente las que falten en orden. Si ya estás en `0007`, ejecuta solo la última línea. Para versiones anteriores a `0003` consulta la [guía de ingesta](docs/WORKBOOK_IMPORT.md). Conserva el volumen.
 
 ```sh
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0004_core_sessions.sql'
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0005_analysis_worker.sql'
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0006_operational_api.sql'
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0007_workflow.sql'
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0008_analysis_indicators.sql'
 ```
 
 **Arranca los servicios** y comprueba que `GET /readyz` devuelve `200` con `postgres` y `schema` en `ok`.
