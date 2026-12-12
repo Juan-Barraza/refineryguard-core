@@ -67,7 +67,7 @@ La guía de negocio confirma las reglas RCA/PP/SM y el trabajo por fecha para D/
 
 El diagrama adjunto describe la topología objetivo. Nginx recibe al navegador, Web consulta Core, Core gobierna PostgreSQL y llama a Analytics por REST privado. El LLM es opcional para explicar resultados. HTTPS y Keycloak/OIDC aparecen en el diseño de despliegue. La demo mantiene la decisión previa de autenticar usuarios en Core con sesiones PostgreSQL.
 
-Con datos validados, Core conecta PostgreSQL, gestiona sesión y permisos, y publica `/readyz`, `/api/v1/me` y las consultas de materiales con stock físico y tránsito separados. Después se conecta Frontend a esas rutas y se acuerda el contrato privado y el worker de Analytics. El scaffold actual sigue en la biblioteca estándar de Go. Fiber permanece como tecnología prevista para la API de negocio.
+Con datos validados, Core conecta PostgreSQL, gestiona sesión y permisos, y publica `/readyz`, `/api/v1/me` y las consultas de materiales con stock físico y tránsito separados. El contrato privado de Analytics está alineado con FastAPI. Core usa un adaptador Go y un worker de análisis independiente. Core expone el flujo de aprobación, compras, inventario, planes y asistente. Queda la integración con Frontend. El scaffold actual sigue en la biblioteca estándar de Go. Fiber permanece como tecnología prevista para la API de negocio.
 
 ## Estado de los cinco puntos de arranque
 
@@ -75,9 +75,9 @@ Con datos validados, Core conecta PostgreSQL, gestiona sesión y permisos, y pub
 | --- | --- | --- |
 | 1 | Tres repos, README, licencia del equipo, ignore, entorno de ejemplo, protección de main y revisión PR | Parcial en Core; licencia y protección clásica siguen sin resolver/verificar |
 | 2 | Versiones Go/Python/Node/PostgreSQL, lockfiles, Dockerfiles multi-stage, CI sin secretos | Parcial para el scaffold pedido: Dockerfile Go y PostgreSQL Compose fijados; matriz completa y CI pendientes |
-| 3 | Contrato público OpenAPI, contrato privado de Analytics, fixtures y tag `contracts-v1.0.0` | OpenAPI para Web y contrato provisional de Analytics en Markdown; tag pendiente |
-| 4 | Fixtures de análisis, material, recomendaciones, errores y assistant | Fixtures sintéticas para Web y ejemplos de Analytics en su contrato Markdown |
-| 5 | Compose, importación Excel, usuarios demo y pruebas de contrato/UI | Compose local declara tres servicios activos y la migración de arranque. Excel real verificado. Core incluye sesiones y consultas de materiales. Quedan el worker y la integración con Frontend y Analytics. |
+| 3 | Contrato público OpenAPI, contrato privado de Analytics, fixtures y tag `contracts-v1.0.0` | OpenAPI público y privado disponibles. El privado fija la revisión de Analytics. Tag pendiente. |
+| 4 | Fixtures de análisis, material, recomendaciones, errores y assistant | Fixtures sintéticas para Web y ejemplos de análisis generados por Analytics |
+| 5 | Compose, importación Excel, usuarios demo y pruebas de contrato/UI | Compose local declara cinco servicios activos. Core incluye sesiones, consultas operativas, cola y worker con lease. Queda la integración con Frontend. |
 
 La estructura de módulos y servicios aún tiene directorios reservados. Las versiones elegidas para los contenedores del scaffold no fijan aún la matriz completa de Go/Python/Node/PostgreSQL ni dependencias de aplicación.
 
@@ -105,14 +105,14 @@ La estructura de módulos y servicios aún tiene directorios reservados. Las ver
 
 #### Contratos Core en el repositorio
 
-- `contracts/v1/core.openapi.yaml` es el contrato de Frontend. `contracts/v1/analytics.md` contiene la forma provisional de las llamadas privadas.
-- El contrato privado usa esquema `1.0`, hasta 1000 iteraciones y 24 meses, y representa importes como cadenas. La adaptación entre los DTO de Core y Analytics queda para la integración.
-- Las fixtures bajo `contracts/v1/fixtures/` son sintéticas y corresponden a la API pública.
+- `contracts/v1/core.openapi.yaml` es el contrato público de Core para Frontend.
+- El [OpenAPI privado](../contracts/v1/analytics.openapi.yaml) fija la revisión del repositorio Python y conserva sus esquemas. La [guía de integración](../contracts/v1/analytics.md) define el mapeo de snapshot y las comprobaciones de respuesta. El contrato privado usa esquema `1.0`, hasta 1000 iteraciones y 24 meses, y representa importes como cadenas. La adaptación entre los DTO de Core y Analytics queda para la integración.
+- Las fixtures de `contracts/v1/fixtures/` son sintéticas. El subdirectorio `analytics/` contiene los ejemplos privados.
 - Core usa session cookie + CSRF para escrituras y token de servicio para Analytics. El nombre `rg_session`, los límites numéricos de v1 y varios campos públicos se concretaron en el contrato y requieren confirmación de consumidores antes del tag.
 
 #### Docker/PostgreSQL pedidos para Core
 
-- El `compose.yaml` local declara PostgreSQL 16, API Core y Nginx en la red bridge `refineryguard-net`. Web y Analytics quedan comentados. Nginx enruta la API pública y resuelve Web al recibir una petición. La ruta de Keycloak se retiró del despliegue local.
+- El `compose.yaml` local declara PostgreSQL 16, API Core, worker, Nginx y Analytics en la red bridge `refineryguard-net`. Analytics se puede probar por loopback con el LLM desactivado por defecto. Web queda comentado. Nginx enruta la API pública y resuelve Web al recibir una petición. La ruta de Keycloak se retiró del despliegue local.
 - PostgreSQL usa `postgres_data` y monta `migrations/` de solo lectura. La API espera el healthcheck de PostgreSQL.
 - `docker compose --env-file .env.example config` resuelve los tres servicios activos del Compose local. El acceso al motor Docker devolvió permiso denegado. Quedan por comprobar el arranque, la migración y el enrutamiento en ejecución.
 - El archivo `.env.example` documenta las claves de Compose y Git ignora el `.env` local.
@@ -130,7 +130,7 @@ La estructura de módulos y servicios aún tiene directorios reservados. Las ver
 
 ### Diseño previo del contrato privado de análisis
 
-Estos puntos registran el diseño del playbook. Para el formato que ofrece Analytics actualmente, usa el [contrato provisional](../contracts/v1/analytics.md).
+Estos puntos registran el diseño del playbook. Para el formato que ofrece Analytics actualmente, usa el [OpenAPI privado](../contracts/v1/analytics.openapi.yaml) y su [guía de integración](../contracts/v1/analytics.md).
 
 - `POST /internal/v1/analyze`, versión de esquema `1.0`.
 - Request: `schema_version`, `run_id`, `as_of`, `seed`, `horizon_months`, `iterations`, `mode`, `snapshot_hash`, `costs`, `materials`, `orders`, `plans`.
@@ -171,7 +171,7 @@ Estos puntos registran el diseño del playbook. Para el formato que ofrece Analy
 
 ### Importación y datos
 
-El punto 02 del playbook tiene las migraciones 0001–0003 y un importador Go. La [guía de importación](WORKBOOK_IMPORT.md) describe el mapeo, la validación sin base y el modo de carga. El punto 03 privado de Analytics queda pendiente.
+El punto 02 del playbook tiene las migraciones 0001–0003 y un importador Go. La [guía de importación](WORKBOOK_IMPORT.md) describe el mapeo, la validación sin base y el modo de carga. El punto 03 tiene el contrato privado alineado. El punto 04 habilita el worker, la cola y consultas operativas. Consulta la [guía de análisis](CORE_ANALYSIS.md).
 
 - DATA-01 con el Excel original en PostgreSQL 16 aislado: 100 materiales, 100 parámetros, 5.400 filas de historia, 411 compras y 143 planes. Son 90 códigos con 60 meses y 10 nuevos sin historia. La segunda carga devuelve el mismo lote y conserva conteos, saldos y marcas de actualización de materiales.
 - DATA-02 con el Excel original: coinciden las 70 políticas A/B/C, incluso PP teórico decimal, PP operativo, SM y cantidad sugerida. Los 30 códigos D/E conservan cantidad instalada y PP/SM nulos. El rollback por error de reconciliación se comprobó previamente con un caso sintético.
@@ -204,7 +204,7 @@ Fuente entregada: `Hackathon_Datos_Reto_de_Bodegas.xlsx`.
 - El stub no necesita DB de Python y se sustituye por `ANALYTICS_URL`.
 - Migraciones antes de la API; health y readiness separados; configuración de desarrollo identificada como local.
 - Ajustar los contextos relativos a los nombres locales existentes antes de integrar los tres repos.
-- El Compose local publica el puerto de PostgreSQL para desarrollo. Al habilitar Analytics, queda dentro de la red de Compose. Nginx bloquea `/internal/`.
+- El Compose local publica el puerto de PostgreSQL para desarrollo. Analytics se comunica con Core por la red de Compose y se puede probar desde el host por loopback. Nginx bloquea `/internal/`.
 - El arranque y smoke deben probar el flujo UI antes del motor real. No confundir respuestas estáticas con análisis real.
 
 ### Autenticación del hackatón

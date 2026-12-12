@@ -1,6 +1,6 @@
 # RefineryGuard Core
 
-Core administra inventario, políticas y permisos. En desarrollo, Docker Compose levanta PostgreSQL, la API Go y Nginx. El Excel del reto se carga en PostgreSQL mediante la CLI o un endpoint administrativo.
+Core administra inventario, políticas y permisos. En desarrollo, Docker Compose levanta PostgreSQL, la API Go, el worker, Analytics y Nginx. El Excel del reto se carga en PostgreSQL mediante la CLI o un endpoint administrativo.
 
 ## 1. Levanta Core
 
@@ -12,7 +12,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Con los puertos de ejemplo, abre [`/healthz`](http://localhost:8088/healthz) para comprobar Core a través de Nginx y [`/readyz`](http://localhost:8088/readyz) para comprobar PostgreSQL y las migraciones. Ambos deben responder `200`. Frontend y Analytics se habilitarán al integrarlos. Por ahora, `/` devuelve `503`.
+Con los puertos de ejemplo, abre [`/healthz`](http://localhost:8088/healthz) para comprobar Core a través de Nginx y [`/readyz`](http://localhost:8088/readyz) para comprobar PostgreSQL y las migraciones. Ambos deben responder `200`. Analytics arranca con Compose. Frontend se habilitará al integrarlo. Por ahora, `/` devuelve `503`.
 
 ### Si ya tienes un volumen de PostgreSQL
 
@@ -22,10 +22,12 @@ Un volumen nuevo aplica las migraciones automáticamente. En uno existente, cons
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT version FROM core.schema_migrations ORDER BY version;"'
 ```
 
-Deben figurar `0001` a `0004`. Si la última es `0003`, aplica solo la siguiente para crear el esquema de sesiones sin borrar datos. Si faltan versiones anteriores, sigue la [guía de migraciones](docs/WORKBOOK_IMPORT.md).
+Deben figurar `0001` a `0006`. Si tienes un volumen existente, ejecuta únicamente los archivos que falten, en orden. Si faltan versiones anteriores, sigue la [guía de migraciones](docs/WORKBOOK_IMPORT.md).
 
 ```sh
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0004_core_sessions.sql'
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0005_analysis_worker.sql'
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0006_operational_api.sql'
 ```
 
 ## 2. Crea Bodega y ADIN y valida la carga
@@ -125,6 +127,8 @@ Con Compose en ejecución, abre [Swagger UI](http://localhost:8088/docs/) o cons
 3. Consulta `GET /api/v1/materials` y `GET /api/v1/materials/MAT-021`. MAT-021 debe mostrar stock físico **0**, tránsito **3** y posición **3**.
 4. Para salir, envía `POST /api/v1/logout` con la cookie y el header `X-CSRF-Token` usando el `csrf_token` de `/me`. Debe devolver `204`. Si consultas `/me` otra vez, debe devolver `401`.
 
-Consulta la [guía de sesiones](docs/CORE_SESSION.md), el [OpenAPI de Core](contracts/v1/core.openapi.yaml) y el [contexto del proyecto](docs/PROJECT_CONTEXT.md) para más detalle. El contrato privado definitivo y la integración de Analytics siguen pendientes.
+Consulta la [guía de sesiones](docs/CORE_SESSION.md), el [OpenAPI de Core](contracts/v1/core.openapi.yaml) y el [contexto del proyecto](docs/PROJECT_CONTEXT.md) para más detalle. El [OpenAPI privado de Analytics](contracts/v1/analytics.openapi.yaml) sigue la implementación FastAPI. La [guía de integración](contracts/v1/analytics.md) define la traducción que usa el worker.
+
+Consulta la [guía del worker y la API pública](docs/CORE_ANALYSIS.md) para analizar materiales desde Postman. Las [operaciones por rol](docs/CORE_OPERATIONS.md) cubren los planes, aprobaciones, compras, inventario y asistente público. Para probar solo Analytics, usa su [guía de Compose y Postman](docs/ANALYTICS_LOCAL_SMOKE.md).
 
 Para detener el entorno y conservar los datos, usa `docker compose down`.
