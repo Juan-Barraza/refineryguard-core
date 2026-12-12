@@ -21,6 +21,7 @@ tags:
   - name: Procurement
   - name: Inventory
   - name: Assistant
+  - name: Workflow
 security:
   - sessionCookie: []
 paths:
@@ -764,6 +765,263 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /alerts:
+    get:
+      tags: [Workflow]
+      operationId: listAlerts
+      summary: Consulta retrasos abiertos y fallos de análisis propios
+      description: Requiere alerts:read. Solo se muestran retrasos visibles para el rol y fallos propios, incluso para supervisores.
+      parameters:
+        - name: type
+          in: query
+          schema: {type: string, enum: [PURCHASE_DELAY, JOB_FAILED]}
+        - name: unread
+          in: query
+          schema: {type: boolean, default: false}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Consulta retrasos abiertos y fallos de análisis propios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /alerts/{alertId}/read:
+    post:
+      tags: [Workflow]
+      operationId: markAlertRead
+      summary: Marca como leída una alerta visible para el usuario actual
+      parameters:
+        - $ref: '#/components/parameters/AlertId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Marca como leída una alerta visible para el usuario actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /tasks:
+    get:
+      tags: [Workflow]
+      operationId: listTasks
+      summary: Consulta tareas de compras por estado
+      description: PROCUREMENT ve las tareas de su equipo o asignadas a su cuenta. ADMIN y AUDITOR pueden supervisar todas.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: array
+            items: {type: string, enum: [OPEN, COMPLETED, CANCELLED]}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Consulta tareas de compras por estado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /plans/{planId}/reservations:
+    get:
+      tags: [Plans]
+      operationId: listReservations
+      summary: Consulta reservas del plan y su versión actual
+      parameters:
+        - $ref: '#/components/parameters/PlanId'
+        - name: status
+          in: query
+          schema:
+            type: array
+            items: {type: string, enum: [ACTIVE, RELEASED, CONSUMED]}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Consulta reservas del plan y su versión actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      tags: [Plans]
+      operationId: createReservation
+      summary: Reserva stock físico disponible para un plan activo
+      description: MAINTENANCE. Envía la versión del plan. La suma de reservas activas y consumidas debe caber en la necesidad del material.
+      parameters:
+        - $ref: '#/components/parameters/PlanId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReserveRequest'
+      responses:
+        '201':
+          description: Reserva stock físico disponible para un plan activo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /plans/{planId}/reservations/{reservationId}/release:
+    post:
+      tags: [Plans]
+      operationId: releaseReservation
+      summary: MAINTENANCE libera una reserva activa
+      description: Usa expected_version del plan y conserva plan_version para la siguiente operación.
+      parameters:
+        - $ref: '#/components/parameters/PlanId'
+        - $ref: '#/components/parameters/ReservationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionReason'
+      responses:
+        '200':
+          description: MAINTENANCE libera una reserva activa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /plans/{planId}/reservations/{reservationId}/consume:
+    post:
+      tags: [Plans]
+      operationId: consumeReservation
+      summary: WAREHOUSE consume la reserva completa y registra el movimiento
+      description: Usa expected_version del plan y conserva plan_version para la siguiente operación.
+      parameters:
+        - $ref: '#/components/parameters/PlanId'
+        - $ref: '#/components/parameters/ReservationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionReason'
+      responses:
+        '200':
+          description: WAREHOUSE consume la reserva completa y registra el movimiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /recommendations/{recommendationId}/apply-policy:
+    post:
+      tags: [Recommendations]
+      operationId: applyPolicy
+      summary: Aplica PP y SM aprobados y marca la recomendación EXECUTED
+      description: Exclusivo de ADIN para REVIEW_POLICY en ADIN_APPROVED. Usa expected_version de la recomendación. Si cambió el stock o la política, devuelve 409 y registra STALE.
+      parameters:
+        - $ref: '#/components/parameters/RecommendationId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionReason'
+      responses:
+        '200':
+          description: Aplica PP y SM aprobados y marca la recomendación EXECUTED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 components:
   securitySchemes:
     workbookImportToken:
@@ -776,6 +1034,16 @@ components:
       name: rg_session
       description: Cookie HttpOnly/Secure/SameSite gestionada por el BFF de Core.
   parameters:
+    AlertId:
+      name: alertId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ReservationId:
+      name: reservationId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
     Page:
       name: page
       in: query
@@ -891,6 +1159,95 @@ components:
           schema:
             $ref: '#/components/schemas/ApiError'
   schemas:
+    Alert:
+      type: object
+      required: [id, type, created_at, purchase_order_id, task_id, job_id, message, error_code, read_at]
+      properties:
+        id: {type: string, format: uuid}
+        type: {type: string, enum: [JOB_FAILED, PURCHASE_DELAY]}
+        created_at: {type: string, format: date-time}
+        purchase_order_id: {type: string, nullable: true}
+        task_id: {type: string, format: uuid, nullable: true}
+        job_id: {type: string, format: uuid, nullable: true}
+        message: {type: string, nullable: true}
+        error_code: {type: string, nullable: true}
+        read_at: {type: string, format: date-time, nullable: true}
+    AlertPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Alert'
+    AlertRead:
+      type: object
+      required: [id, read_at]
+      properties:
+        id: {type: string, format: uuid}
+        read_at: {type: string, format: date-time}
+    Task:
+      type: object
+      required: [id, role, status, due_on, created_at, purchase_order_id, recommendation_id, reason]
+      properties:
+        id: {type: string, format: uuid}
+        role: {type: string}
+        status: {type: string, enum: [OPEN, COMPLETED, CANCELLED]}
+        due_on: {type: string, format: date, nullable: true}
+        created_at: {type: string, format: date-time}
+        purchase_order_id: {type: string, nullable: true}
+        recommendation_id: {type: string, format: uuid, nullable: true}
+        reason: {type: string, nullable: true}
+    TaskPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+    Reservation:
+      type: object
+      required: [id, plan_id, material_code, quantity, status, reserved_at, movement_id, plan_version]
+      properties:
+        id: {type: string, format: uuid}
+        plan_id: {type: string}
+        material_code: {type: string}
+        quantity: {type: number, minimum: 0, exclusiveMinimum: true}
+        status: {type: string, enum: [ACTIVE, RELEASED, CONSUMED]}
+        reserved_at: {type: string, format: date-time}
+        movement_id: {type: string, format: uuid, nullable: true}
+        plan_version: {type: integer, minimum: 1}
+    ReservationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Reservation'
+    VersionReason:
+      type: object
+      required: [expected_version, reason]
+      additionalProperties: false
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        reason: {type: string, minLength: 1, maxLength: 2000}
+    ReserveRequest:
+      type: object
+      required: [expected_version, reason, material_code, quantity]
+      additionalProperties: false
+      properties:
+        expected_version: {type: integer, minimum: 1}
+        reason: {type: string, minLength: 1, maxLength: 2000}
+        material_code: {type: string, minLength: 1, maxLength: 80}
+        quantity: {type: number, minimum: 0, exclusiveMinimum: true, multipleOf: 0.000001, maximum: 99999999999999.999999}
     Health:
       type: object
       required: [status, service, mode]
@@ -1022,7 +1379,7 @@ components:
           minimum: 1
     MaterialSummary:
       type: object
-      required: [code, description, class, unit, is_new, installed_quantity, stock_on_hand, in_transit, inventory_position, policy]
+      required: [code, description, class, unit, is_new, installed_quantity, stock_on_hand, reserved_qty, available_qty, in_transit, inventory_position, policy]
       properties:
         code:
           type: string
@@ -1039,6 +1396,14 @@ components:
           minimum: 0
           nullable: true
           description: null cuando la cantidad instalada no está registrada, como en D/E del Excel del reto.
+        reserved_qty:
+          type: number
+          minimum: 0
+          description: Suma de reservas activas.
+        available_qty:
+          type: number
+          minimum: 0
+          description: Stock físico menos las reservas activas.
         stock_on_hand:
           type: number
           minimum: 0
@@ -1416,6 +1781,14 @@ components:
       type: object
       required: [id, material_code, action, quantity, status, priority, reason_codes, requires_technical, version, created_at]
       properties:
+        proposed_policy:
+          type: object
+          nullable: true
+          description: Propuesta inmutable para REVIEW_POLICY.
+          required: [pp, sm]
+          properties:
+            pp: {type: integer, minimum: 1}
+            sm: {type: integer, minimum: 1}
         budget_unit_cost_cop:
           type: integer
           nullable: true

@@ -9,6 +9,7 @@ $project = "rg-analysis-$stamp"
 $mock = "$project-mock"
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $testEnvironment = @{
+    COMPOSE_PROJECT_NAME = $project
     POSTGRES_CONTAINER_NAME = "$project-postgres"
     API_CONTAINER_NAME = "$project-api"
     DB_USER = 'rg_test'
@@ -214,6 +215,11 @@ VALUES ('PART-NEW','C',1,1,3,'2027-05-01',1);
         Write-Host "Mock semilla $($case.Seed): $($case.State), $($case.Attempts) intento(s), $count recomendación."
     }
 
+    $failed = Call GET '/api/v1/alerts?type=JOB_FAILED' $null $session
+    Assert ($failed.Status -eq 200 -and $failed.Data.total -eq 4 -and $failed.Data.items[0].job_id -eq $id) 'Faltan alertas de jobs fallidos.'
+    Assert ((Call GET '/api/v1/alerts?type=JOB_FAILED' $null $other).Data.total -eq 0) 'Un usuario ve los fallos de otro.'
+    Assert ((Call GET '/api/v1/alerts?type=INVALID' $null $session).Status -eq 422) 'Filtro de alertas inválido.'
+    & (Join-Path $PSScriptRoot 'test_policy.ps1') -Adin $session -AdinCSRF $csrf -Warehouse $warehouse -WarehouseCSRF $warehouseLogin.Data.csrf_token
     $leased = StartJob 48 'smoke-lease' $session $csrf
     Assert ($leased.Status -eq 202) 'No se pudo encolar el caso de lease.'
     $id = $leased.Data.job_id
@@ -229,6 +235,13 @@ VALUES ('PART-NEW','C',1,1,3,'2027-05-01',1);
     $outcome = DB "SELECT attempts || ':' || (SELECT count(*) FROM core.recommendations WHERE analysis_job_id=j.id) FROM core.analysis_jobs j WHERE id='$id';"
     Assert ($outcome -eq '2:1') "El lease no protegió contra la publicación duplicada: $outcome"
     Write-Host 'Lease vencido: otro worker recuperó el job con una sola recomendación.'
+    & {
+        function Read-Host { ConvertTo-SecureString ([Guid]::NewGuid().ToString("N")) -AsPlainText -Force }
+        $setup = Join-Path $PSScriptRoot 'setup-local.ps1'
+        & $setup
+        & $setup
+        Assert ((DB "SELECT count(DISTINCT r.code) FROM core.users u JOIN core.user_roles ur ON ur.user_id=u.id JOIN core.roles r ON r.id=ur.role_id WHERE username IN ('bodega','adin','ingenieria','compras','mantenimiento','gerente','auditor','admin');") -eq '8') 'Falló la provisión de ocho roles.'
+    }
     Write-Host 'INT-01 e INT-02 aprobados desde compose.yaml.'
 } catch {
     docker compose -p $project logs --tail 45 api worker analytics nginx

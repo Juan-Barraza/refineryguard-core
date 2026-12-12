@@ -109,7 +109,13 @@ func (s Store) Plan(ctx context.Context, actor Actor, key, id string, input Plan
 				}
 			}
 			if state == "CANCELLED" {
-				if _, err := tx.Exec(ctx, `UPDATE core.inventory_reservations SET status='RELEASED' WHERE plan_id=$1 AND status='ACTIVE'`, id); err != nil {
+				if _, err := tx.Exec(ctx, `WITH released AS (
+                    UPDATE core.inventory_reservations SET status='RELEASED' WHERE plan_id=$1 AND status='ACTIVE' RETURNING *
+                )
+                INSERT INTO core.audit_events(actor_id,action,resource_type,resource_id,reason,version,before_state,after_state)
+                SELECT $2,'release','reservation',id::text,'Plan cancelado',$3,
+                    to_jsonb(r)||jsonb_build_object('status','ACTIVE'),to_jsonb(r)
+                FROM released r`, id, actor.ID, version+1); err != nil {
 					return nil, err
 				}
 			}

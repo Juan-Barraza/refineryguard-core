@@ -149,14 +149,18 @@ func (s Store) complete(ctx context.Context, job claim, payload []byte, results 
 			if err != nil {
 				return err
 			}
+			var pp, sm *int64
+			if row.Action == "REVIEW_POLICY" {
+				pp, sm = &row.Proposal.PP, &row.Proposal.SM
+			}
 			var quantity int64
 			if row.Proposal != nil {
 				quantity = row.Proposal.Quantity
 			}
 			if _, err := tx.Exec(ctx, `
-				INSERT INTO core.recommendations (analysis_job_id,material_code,action,quantity,due_on,priority,reason_codes,requires_technical)
-				VALUES ($1::text::uuid,$2,$3,$4,$5::text::date,$6,$7::jsonb,$8)
-			`, job.ID, row.Code, row.Action, quantity, row.DueOn, priority, string(reasons), row.RequiresTechnical); err != nil {
+				INSERT INTO core.recommendations (analysis_job_id,material_code,action,quantity,due_on,priority,reason_codes,requires_technical,proposed_pp,proposed_sm)
+				VALUES ($1::text::uuid,$2,$3,$4,$5::text::date,$6,$7::jsonb,$8,$9,$10)
+			`, job.ID, row.Code, row.Action, quantity, row.DueOn, priority, string(reasons), row.RequiresTechnical, pp, sm); err != nil {
 				return fmt.Errorf("insert recommendation: %w", err)
 			}
 		}

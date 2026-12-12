@@ -102,15 +102,52 @@ Assert ($plan.id -eq $planAgain.id) 'Se duplicó el plan.'
 $planURL = "/api/v1/plans/$($plan.id)"
 $changed = Expect (Send PATCH $planURL @{expected_version=$plan.version;needed_on=$revised} $maintenance) 200 'Actualizar plan'
 Expect (Send PATCH $planURL @{expected_version=$plan.version;status='CANCELLED'} $maintenance) 409 'Versión vieja del plan' | Out-Null
-DB "INSERT INTO core.inventory_reservations(material_code,plan_id,warehouse_id,quantity,status) SELECT 'OPS-RESERVE','$($plan.id)',id,1,'ACTIVE' FROM core.warehouses WHERE code='MAIN';" | Out-Null
-$cancelled = Expect (Send PATCH $planURL @{expected_version=$changed.version;status='CANCELLED'} $maintenance) 200 'Cancelar plan'
-Assert ($cancelled.status -eq 'CANCELLED' -and (DB "SELECT status FROM core.inventory_reservations WHERE plan_id='$($plan.id)';") -eq 'RELEASED') 'Cancelar no liberó la reserva.'
+$reserveURL="$planURL/reservations"
+$reserve=@{material_code='OPS-RESERVE';quantity=2;expected_version=$changed.version;reason=$reason}
+Expect (Send POST $reserveURL $reserve $wh 'ops-reserve-deny') 403 'Rol sin acceso a reservar' | Out-Null
+$held=Expect (Send POST $reserveURL $reserve $maintenance 'ops-reserve') 201 'Reservar'
+$again=Expect (Send POST $reserveURL $reserve $maintenance 'ops-reserve') 201 'Repetir reserva'
+Assert ($held.id -eq $again.id -and $held.plan_version -eq 3) 'La reserva se duplicó.'
+$reserve.expected_version=$held.plan_version
+Expect (Send POST $reserveURL $reserve $maintenance 'ops-reserve-extra') 409 'Exceder necesidad del plan' | Out-Null
+$otherPlan=Expect (Send POST '/api/v1/plans' @{planned_on=$day;needed_on=$needed;items=@(@{material_code='OPS-RESERVE';quantity=4})} $maintenance 'ops-other-plan') 201 'Segundo plan'
+$more=@{material_code='OPS-RESERVE';quantity=3;expected_version=1;reason=$reason}
+Expect (Send POST "/api/v1/plans/$($otherPlan.id)/reservations" $more $maintenance 'ops-too-much') 409 'Exceder saldo libre' | Out-Null
+$stock=Expect (Call GET '/api/v1/materials/OPS-RESERVE' $null $Warehouse) 200 'Ver saldo reservado'
+Assert ($stock.stock_on_hand -eq 4 -and $stock.reserved_qty -eq 2 -and $stock.available_qty -eq 2) 'Saldo disponible incorrecto.'
+Expect (Send POST '/api/v1/inventory/movements' @{material_code='OPS-RESERVE';movement_type='CONSUMPTION';quantity=3;occurred_at=[datetime]::UtcNow.ToString('o');reason=$reason} $wh 'ops-consume-held') 409 'Proteger reserva' | Out-Null
+$cancelled = Expect (Send PATCH $planURL @{expected_version=$held.plan_version;status='CANCELLED'} $maintenance) 200 'Cancelar plan'
+$released=Expect (Call GET "$reserveURL`?status=RELEASED" $null $Warehouse) 200 'Consultar liberación'
+Assert ($cancelled.status -eq 'CANCELLED' -and $released.total -eq 1 -and $released.items[0].id -eq $held.id) 'Cancelar no liberó la reserva.'
+$reserveURL="/api/v1/plans/$($otherPlan.id)/reservations"
+$held=Expect (Send POST $reserveURL $more $maintenance 'ops-second-reserve') 201 'Reservar de nuevo'
+$released=Expect (Send POST "$reserveURL/$($held.id)/release" @{expected_version=$held.plan_version;reason=$reason} $maintenance 'ops-release') 200 'Liberar manualmente'
+Assert ($released.status -eq 'RELEASED') 'No se liberó la reserva.'
+$more.expected_version=$released.plan_version
+$held=Expect (Send POST $reserveURL $more $maintenance 'ops-third-reserve') 201 'Reservar para consumo'
+$consumeURL="$reserveURL/$($held.id)/consume"
+$body=@{expected_version=$held.plan_version;reason=$reason}
+Expect (Send POST $consumeURL $body $maintenance 'ops-consume-deny') 403 'Consumo sin rol' | Out-Null
+$used=Expect (Send POST $consumeURL $body $wh 'ops-use-reservation') 200 'Consumir reserva'
+$again=Expect (Send POST $consumeURL $body $wh 'ops-use-reservation') 200 'Reintentar consumo'
+Assert ($used.status -eq 'CONSUMED' -and $used.movement_id -and $again.movement_id -eq $used.movement_id) 'Consumo duplicado.'
+$stock=Expect (Call GET '/api/v1/materials/OPS-RESERVE' $null $Warehouse) 200 'Saldo final'
+Assert ($stock.available_qty -eq 1 -and $stock.stock_on_hand -eq 1 -and $stock.reserved_qty -eq 0) 'Saldo tras consumo incorrecto.'
+Expect (Send PATCH "/api/v1/plans/$($otherPlan.id)" @{expected_version=$used.plan_version;status='EXECUTED'} $maintenance) 200 'Ejecutar plan' | Out-Null
 
 $eventURL = "/api/v1/purchase-orders/$($order.id)/events"
 $changeETA = Expect (Send POST $eventURL @{event_type='PROMISE_REVISED';expected_version=$order.version;occurred_at=[datetime]::UtcNow.ToString('o');revised_eta=$revised;reason=$reason} $buyer 'ops-change-eta') 201 'Revisar promesa'
 $delay = Expect (Send POST $eventURL @{event_type='DELAY_REPORTED';expected_version=$changeETA.version;occurred_at=[datetime]::UtcNow.ToString('o');reason=$reason} $buyer 'ops-delay-first') 201 'Reportar retraso'
 $delayAgain = Expect (Send POST $eventURL @{event_type='DELAY_REPORTED';expected_version=$delay.version;occurred_at=[datetime]::UtcNow.ToString('o');reason=$reason} $buyer 'ops-delay-second') 201 'Reportar nuevamente'
 Assert ((DB "SELECT count(*) FROM core.workflow_tasks t JOIN core.delay_incidents d ON d.id=t.delay_incident_id WHERE d.purchase_order_id='$($order.id)' AND t.status='OPEN';") -eq '1') 'El retraso duplicó la tarea.'
+$alerts=Expect (Call GET '/api/v1/alerts?type=PURCHASE_DELAY&unread=true' $null $buyer.Session) 200 'Alerta de retraso'
+$pending=Expect (Call GET '/api/v1/tasks?status=OPEN' $null $buyer.Session) 200 'Tarea de compras'
+Assert ($alerts.total -eq 1 -and $pending.total -eq 1 -and $alerts.items[0].task_id -eq $pending.items[0].id -and $pending.items[0].purchase_order_id -eq $order.id) 'Alerta y tarea inconsistentes.'
+Expect (Call GET '/api/v1/tasks' $null $Warehouse) 403 'Tareas restringidas' | Out-Null
+$readURL="/api/v1/alerts/$($alerts.items[0].id)/read"
+Expect (Send POST $readURL $null $ad) 404 'Alerta de otro rol' | Out-Null
+Expect (Send POST $readURL $null $buyer) 200 'Marcar leída' | Out-Null
+Assert ((Expect (Call GET '/api/v1/alerts?unread=true' $null $buyer.Session) 200 'Filtrar leídas').total -eq 0) 'La alerta sigue sin leer.'
 $full = @{event_type='RECEIPT_RECORDED';expected_version=$delayAgain.version;occurred_at=[datetime]::UtcNow.ToString('o');line_receipts=@(@{line_no=1;quantity_received=$buy.quantity});reason=$reason}
 if ($buy.quantity -gt 1) {
     $partial = $full.Clone()
@@ -127,6 +164,8 @@ Assert ($last.id -eq $lastAgain.id -and $last.balances[0].balance_after -eq $buy
 Assert ((DB "SELECT status FROM core.purchase_orders WHERE id='$($order.id)';") -eq 'RECEIVED') 'La orden no quedó recibida.'
 Assert ((DB "SELECT count(*) FROM core.workflow_tasks t JOIN core.delay_incidents d ON d.id=t.delay_incident_id WHERE d.purchase_order_id='$($order.id)' AND t.status='COMPLETED';") -eq '1') 'La recepción no cerró la tarea.'
 
+Assert ((Expect (Call GET '/api/v1/alerts' $null $buyer.Session) 200 'Retraso resuelto').total -eq 0) 'Alerta aún activa.'
+Assert ((Expect (Call GET '/api/v1/tasks?status=COMPLETED' $null $buyer.Session) 200 'Historial de tareas').total -eq 1) 'Falta el historial.'
 $consume=@{material_code='OPS-LOCK';movement_type='CONSUMPTION';quantity=1;occurred_at=[datetime]::UtcNow.ToString('o');reason=$reason}
 $http=[Net.Http.HttpClient]::new()
 try {

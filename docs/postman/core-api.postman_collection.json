@@ -114,6 +114,21 @@
       "key": "movement_quantity",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "reservation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "alert_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reserve_qty",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
@@ -252,6 +267,49 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Perfil con sesión\", () => pm.expect(pm.response.json().csrf_token).to.equal(pm.collectionVariables.get(\"csrf_token\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mis alertas de análisis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts?type=JOB_FAILED&unread=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "JOB_FAILED"
+                },
+                {
+                  "key": "unread",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Solo fallos de la cuenta actual."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Listado paginado\", () => { pm.expect(resultBody.items).to.be.an(\"array\"); pm.expect(resultBody.total).to.be.at.least(0); });",
+                  "pm.test(\"Fallos sin leer\", () => resultBody.items.forEach(a => { pm.expect(a.type).to.equal(\"JOB_FAILED\"); pm.expect(a.read_at).to.be.null; }));"
                 ]
               }
             }
@@ -1844,6 +1902,390 @@
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
                   "pm.test(\"Saldo no negativo\", () => pm.expect(pm.response.json().balance_after).to.be.at.least(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tareas abiertas · PROCUREMENT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tasks?status=OPEN",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN"
+                }
+              ]
+            },
+            "description": "También disponible para ADMIN y AUDITOR."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Listado paginado\", () => { pm.expect(resultBody.items).to.be.an(\"array\"); pm.expect(resultBody.total).to.be.at.least(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrasos sin leer · PROCUREMENT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts?type=PURCHASE_DELAY&unread=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "PURCHASE_DELAY"
+                },
+                {
+                  "key": "unread",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Guarda el primer aviso visible en alert_id. Comprueba el ID antes de marcarlo como leído."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Listado paginado\", () => { pm.expect(resultBody.items).to.be.an(\"array\"); pm.expect(resultBody.total).to.be.at.least(0); });",
+                  "pm.collectionVariables.set(\"alert_id\", resultBody.items[0]?.id || \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar aviso leído",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/alerts/{{alert_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "alerts",
+                "{{alert_id}}",
+                "read"
+              ]
+            },
+            "description": "Usa la cuenta que consultó el aviso. La tarea sigue abierta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Fecha de lectura\", () => pm.expect(resultBody.read_at).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservas del plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans/{{plan_id}}/reservations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans",
+                "{{plan_id}}",
+                "reservations"
+              ]
+            },
+            "description": "Usa plan_id para consultar el historial del plan."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Listado paginado\", () => { pm.expect(resultBody.items).to.be.an(\"array\"); pm.expect(resultBody.total).to.be.at.least(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservar · MAINTENANCE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans/{{plan_id}}/reservations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans",
+                "{{plan_id}}",
+                "reservations"
+              ]
+            },
+            "description": "Usa una operation_key nueva por acción. Elige liberar o consumir la reserva completa según el rol.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": {{plan_version}}, \"reason\": \"{{operation_reason}}\", \"material_code\": \"{{material_code}}\", \"quantity\": {{reserve_qty}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Estado ACTIVE\", () => pm.expect(resultBody.status).to.equal(\"ACTIVE\"));",
+                  "if (resultBody.plan_version) pm.collectionVariables.set(\"plan_version\", resultBody.plan_version);",
+                  "if (resultBody.id) pm.collectionVariables.set(\"reservation_id\", resultBody.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liberar · MAINTENANCE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans/{{plan_id}}/reservations/{{reservation_id}}/release",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans",
+                "{{plan_id}}",
+                "reservations",
+                "{{reservation_id}}",
+                "release"
+              ]
+            },
+            "description": "Usa una operation_key nueva por acción. Elige liberar o consumir la reserva completa según el rol.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": {{plan_version}}, \"reason\": \"{{operation_reason}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Estado RELEASED\", () => pm.expect(resultBody.status).to.equal(\"RELEASED\"));",
+                  "if (resultBody.plan_version) pm.collectionVariables.set(\"plan_version\", resultBody.plan_version);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consumir · WAREHOUSE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans/{{plan_id}}/reservations/{{reservation_id}}/consume",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans",
+                "{{plan_id}}",
+                "reservations",
+                "{{reservation_id}}",
+                "consume"
+              ]
+            },
+            "description": "Usa una operation_key nueva por acción. Elige liberar o consumir la reserva completa según el rol.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": {{plan_version}}, \"reason\": \"{{operation_reason}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Estado CONSUMED\", () => pm.expect(resultBody.status).to.equal(\"CONSUMED\"));",
+                  "if (resultBody.plan_version) pm.collectionVariables.set(\"plan_version\", resultBody.plan_version);",
+                  "pm.test(\"Movimiento registrado\", () => pm.expect(resultBody.movement_id).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aplicar política · ADIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations/{{workflow_recommendation_id}}/apply-policy",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations",
+                "{{workflow_recommendation_id}}",
+                "apply-policy"
+              ]
+            },
+            "description": "Solo para REVIEW_POLICY en ADIN_APPROVED. Verifica la propuesta y la versión antes de ejecutar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expected_version\": {{recommendation_version}}, \"reason\": \"{{operation_reason}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const resultBody = pm.response.json();",
+                  "pm.test(\"Política ejecutada\", () => pm.expect(resultBody.status).to.equal(\"EXECUTED\"));",
+                  "if (resultBody.version) pm.collectionVariables.set(\"recommendation_version\", resultBody.version);"
                 ]
               }
             }

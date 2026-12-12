@@ -12,11 +12,44 @@ import (
 	"unicode/utf8"
 
 	"github.com/Juan-Barraza/refineryguard-core/internal/inventory"
+	"github.com/Juan-Barraza/refineryguard-core/internal/operations"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Overview struct{ Store inventory.Overview }
+
+func viewer(r *http.Request) inventory.Viewer {
+	p := r.Context().Value(sessionKey{}).(requestSession).profile
+	return inventory.Viewer{ID: p.UserID, Role: p.Role, Monitor: p.Can("tasks:monitor")}
+}
+
+func (o Overview) Tasks(w http.ResponseWriter, r *http.Request) {
+	o.page(w, r, []string{"OPEN", "COMPLETED", "CANCELLED"}, func(ctx context.Context, page, size int64, _ url.Values, status []string) (json.RawMessage, error) {
+		return o.Store.Tasks(ctx, page, size, viewer(r), status)
+	})
+}
+
+func (o Overview) Alerts(w http.ResponseWriter, r *http.Request) {
+	o.page(w, r, nil, func(ctx context.Context, page, size int64, q url.Values, _ []string) (json.RawMessage, error) {
+		kind, unread := q.Get("type"), q.Get("unread")
+		if len(q["type"]) > 1 || len(q["unread"]) > 1 || !slices.Contains([]string{"", "JOB_FAILED", "PURCHASE_DELAY"}, kind) ||
+			!slices.Contains([]string{"", "true", "false"}, unread) {
+			return nil, errFilter
+		}
+		return o.Store.Alerts(ctx, page, size, viewer(r), kind, unread == "true")
+	})
+}
+
+func (o Overview) Reservations(w http.ResponseWriter, r *http.Request) {
+	o.page(w, r, []string{"ACTIVE", "RELEASED", "CONSUMED"}, func(ctx context.Context, page, size int64, _ url.Values, status []string) (json.RawMessage, error) {
+		id := r.PathValue("planId")
+		if !operations.ValidID(id, 80) {
+			return nil, errFilter
+		}
+		return o.Store.Reservations(ctx, page, size, id, status)
+	})
+}
 
 func (o Overview) Dashboard(w http.ResponseWriter, r *http.Request) {
 	o.read(w, r, func(ctx context.Context) (json.RawMessage, error) { return o.Store.Dashboard(ctx) })
@@ -103,6 +136,10 @@ func (o Overview) read(w http.ResponseWriter, r *http.Request, load func(context
 	case errors.Is(err, errFilter):
 		writeError(w, 422, "INVALID_FILTER", "Revisa los filtros y la paginación.", nil)
 	case errors.Is(err, pgx.ErrNoRows):
+		if r.PathValue("planId") != "" {
+			writeError(w, 404, "PLAN_NOT_FOUND", "No se encontró el plan.", nil)
+			return
+		}
 		writeError(w, 404, "RECOMMENDATION_NOT_FOUND", "No se encontró la recomendación.", nil)
 	case err != nil:
 		writeError(w, 503, "DATA_UNAVAILABLE", "La consulta no está disponible.", err)

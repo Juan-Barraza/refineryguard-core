@@ -4,10 +4,11 @@ Usa Swagger en `http://localhost:8088/docs/` o importa la [colección de Postman
 
 ## Actualizar una base existente
 
-Si la última migración de tu volumen es `0005`, aplica una vez la migración `0006` y reconstruye los servicios. En un volumen nuevo PostgreSQL aplica todas las migraciones al iniciar.
+Ejecuta solo los archivos pendientes hasta `0007` en orden. Si ya tienes `0006`, omite la primera línea. En un volumen nuevo PostgreSQL aplica todas las migraciones al iniciar.
 
 ```powershell
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0006_operational_api.sql'
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0007_workflow.sql'
 docker compose up -d --build
 ```
 

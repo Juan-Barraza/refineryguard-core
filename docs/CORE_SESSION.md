@@ -2,13 +2,13 @@
 
 ## Preparar PostgreSQL y las cuentas
 
-Aplica las migraciones hasta `0006`. Si tu volumen ya tiene `0003` y todavía falta la migración de sesiones, aplica `0004` primero.
+Aplica las migraciones hasta `0007`. Si tu volumen ya tiene `0003` y todavía falta la migración de sesiones, aplica `0004` primero.
 
 ```powershell
 Get-Content -Raw migrations/0004_core_sessions.sql | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Core toma la conexión de Compose. Para el comando de provisión ejecutado desde el host, define `DATABASE_URL` en PowerShell con tu conexión local. Usa la misma conexión que usaste para el importador CLI. Crea las cuentas de demo una vez, con contraseñas distintas de al menos 12 caracteres. El comando conserva las cuentas existentes y solo admite los roles `WAREHOUSE` y `ADIN`.
+Core toma la conexión de Compose. Para el comando de provisión ejecutado desde el host, define `DATABASE_URL` en PowerShell con tu conexión local. Usa la misma conexión que usaste para el importador CLI. Crea las cuentas de demo una vez, con contraseñas distintas de al menos 12 caracteres. El ejemplo crea Bodega y ADIN. Para los ocho roles y una conexión automática usa `pwsh -NoProfile -File scripts/setup-local.ps1` desde la raíz del repositorio.
 
 ```powershell
 foreach ($account in @(
@@ -37,7 +37,7 @@ docker compose up -d --no-deps --force-recreate nginx
 
 Compose usa `AUTH_COOKIE_SECURE=false` para la demo por HTTP local. Activa `AUTH_COOKIE_SECURE=true` cuando sirvas Core por HTTPS. No uses las credenciales de demo fuera del entorno de desarrollo.
 
-Aplica `0005` siguiendo la [guía de análisis](CORE_ANALYSIS.md#arranque-y-actualización).
+Aplica las migraciones pendientes hasta `0007` siguiendo la [guía de análisis](CORE_ANALYSIS.md#arranque-y-actualización).
 
 ## Prueba con Postman
 
@@ -45,7 +45,7 @@ Usa `http://localhost:8088` con los puertos de ejemplo. Conserva las cookies ent
 
 | Método y ruta | Entrada | Resultado |
 | --- | --- | --- |
-| `GET /readyz` | Sin sesión | `200` cuando PostgreSQL y las migraciones hasta `0006` están listos. `503` si una comprobación falla. |
+| `GET /readyz` | Sin sesión | `200` cuando PostgreSQL y las migraciones hasta `0007` están listos. `503` si una comprobación falla. |
 | `POST /api/v1/login` | JSON con `identifier` y `password` | `200`, perfil, `csrf_token` y cookie `rg_session`. `401` para credenciales inválidas. |
 | `GET /api/v1/me` | Cookie de sesión | `200` con identidad, rol, permisos y token CSRF. |
 | `GET /api/v1/materials?page=1&page_size=25&class=B` | Cookie con permiso de lectura | `200` con los materiales filtrados. El parámetro opcional `q` busca por código o descripción. |

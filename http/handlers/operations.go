@@ -95,6 +95,40 @@ func (h Operations) Decide(action string) http.HandlerFunc {
 	}
 }
 
+func (h Operations) ReadAlert(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("alertId")
+	if !operations.ValidUUID(id) {
+		respondOperationError(w, operations.ErrNotFound)
+		return
+	}
+	h.execute(w, r, 200, func(ctx context.Context) (json.RawMessage, error) { return h.Store.ReadAlert(ctx, viewer(r), id) })
+}
+
+func (h Operations) Reservation(action string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		plan, id := r.PathValue("planId"), r.PathValue("reservationId")
+		if !operations.ValidID(plan, 80) || (action != "reserve" && !operations.ValidUUID(id)) {
+			respondOperationError(w, operations.ErrNotFound)
+			return
+		}
+		key, ok := idempotencyKey(w, r)
+		if !ok {
+			return
+		}
+		var input operations.ReservationChange
+		if !payload(w, r, &input) {
+			return
+		}
+		status := 200
+		if action == "reserve" {
+			status = 201
+		}
+		h.execute(w, r, status, func(ctx context.Context) (json.RawMessage, error) {
+			return h.Store.Reservation(ctx, actorOf(r), key, plan, strings.ToLower(id), action, input)
+		})
+	}
+}
+
 func (h Operations) Plan(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("planId")
 	status := 200

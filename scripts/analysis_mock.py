@@ -60,6 +60,10 @@ class Handler(BaseHTTPRequestHandler):
         if seed == 47:
             response["snapshot_hash"] = "incorrect-test-hash"
         response["results"] = [dict(RESULT, code=item["code"]) for item in request["materials"]]
+        if seed in (49, 50):
+            for item in response["results"]:
+                item.update(action="REVIEW_POLICY", proposal={"pp": 2, "sm": seed - 44, "qty": 0},
+                            reason_codes=["POLICY_CHANGE"], requires_technical=False)
         self.send_json(200, response)
 
 

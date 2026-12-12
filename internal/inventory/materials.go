@@ -15,13 +15,16 @@ const materialSummary = `
 		'code',m.code,'description',m.description,'class',m.class,'unit',m.unit,
 		'is_new',m.is_new,'installed_quantity',m.installed_quantity,'unit_cost_cop',m.unit_cost_cop,
 		'stock_on_hand',a.stock_on_hand,'in_transit',a.in_transit,
+        'reserved_qty',res.qty,'available_qty',a.stock_on_hand-res.qty,
 		'inventory_position',a.stock_on_hand+a.in_transit,'updated_at',a.updated_at,
 		'policy',CASE WHEN p.version IS NULL THEN NULL
 		              ELSE jsonb_build_object('pp',p.pp,'sm',p.sm,'version',p.version) END
 	) AS item
 	FROM core.materials m
 	JOIN core.material_availability a ON a.code=m.code
-	LEFT JOIN core.stock_policies p ON p.material_code=m.code AND p.is_current
+	CROSS JOIN LATERAL (SELECT COALESCE(sum(quantity),0) AS qty FROM core.inventory_reservations
+        WHERE material_code=m.code AND status='ACTIVE') res
+    LEFT JOIN core.stock_policies p ON p.material_code=m.code AND p.is_current
 `
 
 func (m Materials) List(ctx context.Context, class, search string, page, size int64) (json.RawMessage, error) {

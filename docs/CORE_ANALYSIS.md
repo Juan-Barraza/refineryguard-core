@@ -4,11 +4,12 @@ El worker toma el snapshot de PostgreSQL que quedó guardado al encolar. El serv
 
 ## Arranque y actualización
 
-Con un volumen nuevo, PostgreSQL ejecuta las migraciones de arranque. Con un volumen existente aplica las migraciones que falten hasta `0006`, en orden.
+Con un volumen nuevo, PostgreSQL ejecuta las migraciones de arranque. Con un volumen existente aplica las migraciones que falten hasta `0007`, en orden.
 
 ```powershell
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0005_analysis_worker.sql'
 docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0006_operational_api.sql'
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/0007_workflow.sql'
 docker compose up -d --build
 docker compose ps
 ```

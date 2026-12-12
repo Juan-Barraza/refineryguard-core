@@ -19,6 +19,7 @@ type Decision struct {
 type recommendation struct {
 	ID, Material, State, Action   string
 	Version                       int
+	PP, SM                        *int
 	Technical, NeedsBudget, Fresh bool
 	JSON                          json.RawMessage
 }
@@ -28,16 +29,14 @@ func readRecommendation(ctx context.Context, tx pgx.Tx, id string) (recommendati
 	r.ID = id
 	err := tx.QueryRow(ctx, `
 		SELECT r.material_code,r.status,r.action,r.version,
-		       r.requires_technical OR (r.action='REVIEW_POLICY' AND m.class IN ('A','B')) OR
-		         (r.action='BUY' AND r.quantity>0 AND NOT EXISTS (
-		           SELECT 1 FROM core.material_suppliers s WHERE s.material_code=r.material_code AND s.is_qualified IS TRUE)),
+		       r.proposed_pp,r.proposed_sm,`+inventory.RequiresTechnical+`,
 		       r.action='BUY' AND r.quantity>0,
 		       COALESCE(j.resource_state->r.material_code=core.material_revision(r.material_code),false),
 		       `+inventory.RecommendationJSON+`
-		FROM core.recommendations r JOIN core.materials m ON m.code=r.material_code
+		FROM core.recommendations r
 		LEFT JOIN core.analysis_jobs j ON j.id=r.analysis_job_id
 		WHERE r.id=$1::text::uuid FOR UPDATE OF r
-	`, id).Scan(&r.Material, &r.State, &r.Action, &r.Version, &r.Technical, &r.NeedsBudget, &r.Fresh, &r.JSON)
+	`, id).Scan(&r.Material, &r.State, &r.Action, &r.Version, &r.PP, &r.SM, &r.Technical, &r.NeedsBudget, &r.Fresh, &r.JSON)
 	return r, err
 }
 
@@ -77,6 +76,16 @@ func (s Store) Decide(ctx context.Context, actor Actor, id, action string, input
 				return nil, err
 			}
 			return after, audit(ctx, tx, actor, "mark_stale", "recommendation", id, ErrStale.Error(), rec.Version+1, rec.JSON, after)
+		}
+		if action == "apply-policy" {
+			if err := applyPolicy(ctx, tx, actor, rec, input.Reason); err != nil {
+				return nil, err
+			}
+			after, err := setRecommendation(ctx, tx, id, next)
+			if err != nil {
+				return nil, err
+			}
+			return after, audit(ctx, tx, actor, action, "recommendation", id, input.Reason, rec.Version+1, rec.JSON, after)
 		}
 		if action != "reject" {
 			var already bool
@@ -120,6 +129,13 @@ func (s Store) Decide(ctx context.Context, actor Actor, id, action string, input
 
 func decisionState(role, action string, r recommendation) (string, error) {
 	switch action {
+	case "apply-policy":
+		if role != "ADIN" {
+			return "", ErrForbidden
+		}
+		if r.State == "ADIN_APPROVED" && r.Action == "REVIEW_POLICY" && r.PP != nil && r.SM != nil {
+			return "EXECUTED", nil
+		}
 	case "validate":
 		if role != "ENGINEERING" {
 			return "", ErrForbidden

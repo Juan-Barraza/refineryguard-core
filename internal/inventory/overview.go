@@ -9,10 +9,17 @@ import (
 
 type Overview struct{ DB *pgxpool.Pool }
 
+// Read endpoints and transitions must report the same technical gate.
+const RequiresTechnical = `(r.requires_technical OR
+    (r.action='REVIEW_POLICY' AND EXISTS (SELECT 1 FROM core.materials m WHERE m.code=r.material_code AND m.class IN ('A','B'))) OR
+    (r.action='BUY' AND r.quantity>0 AND NOT EXISTS (
+      SELECT 1 FROM core.material_suppliers s WHERE s.material_code=r.material_code AND s.is_qualified IS TRUE)))`
+
 const RecommendationJSON = `jsonb_build_object(
 	'id',r.id,'material_code',r.material_code,'action',r.action,'quantity',r.quantity,
 	'due_on',r.due_on,'priority',r.priority,'reason_codes',r.reason_codes,'evidence_ids',r.evidence_ids,
-	'requires_technical',r.requires_technical,'status',r.status,'version',r.version,
+	'proposed_policy',CASE WHEN r.proposed_pp IS NOT NULL THEN jsonb_build_object('pp',r.proposed_pp,'sm',r.proposed_sm) END,
+    'requires_technical',` + RequiresTechnical + `,'status',r.status,'version',r.version,
 	'created_at',r.created_at,'simulation',NULL,'budget_unit_cost_cop',r.budget_unit_cost_cop)`
 
 func (o Overview) Dashboard(ctx context.Context) (json.RawMessage, error) {

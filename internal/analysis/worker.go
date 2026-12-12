@@ -90,6 +90,8 @@ type materialResult struct {
 	RequiresTechnical bool     `json:"requires_technical"`
 	Proposal          *struct {
 		Quantity int64 `json:"qty"`
+		PP       int64 `json:"pp"`
+		SM       int64 `json:"sm"`
 	} `json:"proposal"`
 	Risk *struct {
 		Probability *float64 `json:"p"`
@@ -185,6 +187,9 @@ func validateResponse(sent snapshot, data []byte) ([]materialResult, bool) {
 			}
 		}
 		if row.Proposal != nil && (row.Proposal.Quantity < 0 || row.Proposal.Quantity > maxUnits) {
+			return nil, false
+		}
+		if row.Action == "REVIEW_POLICY" && (row.Proposal == nil || row.Proposal.PP < 1 || row.Proposal.SM < row.Proposal.PP || row.Proposal.SM > 2147483647) {
 			return nil, false
 		}
 		if row.Risk != nil && row.Risk.Probability != nil && (*row.Risk.Probability < 0 || *row.Risk.Probability > 1) {

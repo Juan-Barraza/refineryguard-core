@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const RequiredMigration = "0006"
+const RequiredMigration = "0007"
 
 func URLFromEnv() string {
 	if dsn := strings.TrimSpace(os.Getenv("DATABASE_URL")); dsn != "" {
