@@ -12,6 +12,7 @@ servers:
     description: Same-origin detrás del proxy de entrada
 tags:
   - name: Session
+  - name: Imports
   - name: Dashboard
   - name: Materials
   - name: Suppliers
@@ -54,6 +55,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Readiness'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /imports/workbook:
+    post:
+      tags: [Imports]
+      operationId: importWorkbook
+      summary: Valida y carga el Excel del reto
+      description: Acepta un único archivo .xlsx de hasta 32 MiB. Repetir su SHA-256 devuelve el mismo lote.
+      security:
+        - workbookImportToken: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: El archivo ya fue importado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbookImportResult'
+        '201':
+          description: Lote validado y confirmado en PostgreSQL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbookImportResult'
+        '400':
+          $ref: '#/components/responses/WorkbookImportError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          description: Se superó el límite de carga.
+        '415':
+          $ref: '#/components/responses/WorkbookImportError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/WorkbookImportError'
+        '500':
+          $ref: '#/components/responses/WorkbookImportError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /me:
@@ -602,6 +651,10 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
 components:
   securitySchemes:
+    workbookImportToken:
+      type: http
+      scheme: bearer
+      description: Credencial administrativa de Core configurada mediante WORKBOOK_IMPORT_TOKEN.
     sessionCookie:
       type: apiKey
       in: cookie
@@ -680,6 +733,12 @@ components:
         minLength: 8
         maxLength: 128
   responses:
+    WorkbookImportError:
+      description: Error de la carga de Excel. El código identifica el motivo y el request_id permite consultar el log.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
     Unauthorized:
       description: Sesión ausente o vencida
       content:
@@ -846,6 +905,8 @@ components:
         installed_quantity:
           type: number
           minimum: 0
+          nullable: true
+          description: null cuando la cantidad instalada no está registrada, como en D/E del Excel del reto.
         stock_on_hand:
           type: number
           minimum: 0
@@ -1599,6 +1660,27 @@ components:
           minimum: 1
           maximum: 100
         total:
+          type: integer
+          minimum: 0
+    WorkbookImportResult:
+      type: object
+      required: [status, batch_id, sha256, counts, abc_policies_checked]
+      properties:
+        status:
+          type: string
+          enum: [imported, already_imported]
+        batch_id:
+          type: string
+          format: uuid
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        abc_policies_checked:
           type: integer
           minimum: 0
     ApiError:

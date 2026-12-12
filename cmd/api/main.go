@@ -1,46 +1,26 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 	"time"
+
+	"github.com/Juan-Barraza/refineryguard-core/http/handlers"
+	"github.com/Juan-Barraza/refineryguard-core/http/routers"
 )
 
 func main() {
-	addr := os.Getenv("HTTP_ADDR")
-	if addr == "" {
-		addr = "127.0.0.1:8080"
-	}
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/healthz" {
-			http.NotFound(w, r)
-			return
-		}
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			w.Header().Set("Allow", "GET, HEAD")
-			w.WriteHeader(http.StatusMethodNotAllowed)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		if r.Method == http.MethodHead {
-			return
-		}
-		_ = json.NewEncoder(w).Encode(map[string]string{
-			"status": "ok", "service": "refineryguard-core", "mode": "scaffold",
-		})
-	})
-
+	workbookImport := handlers.NewWorkbookImport(databaseURL(), os.Getenv("WORKBOOK_IMPORT_TOKEN"))
 	server := &http.Server{
-		Addr: addr, Handler: mux,
+		Addr:              httpAddress(),
+		Handler:           routers.New(workbookImport),
 		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      10 * time.Second,
+		ReadTimeout:       45 * time.Second,
+		WriteTimeout:      180 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	log.Printf("refineryguard-core scaffold listening on %s", addr)
+
+	log.Printf("refineryguard-core listening on %s", server.Addr)
 	log.Fatal(server.ListenAndServe())
 }
