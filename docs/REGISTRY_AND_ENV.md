@@ -13,10 +13,10 @@ aws ecr create-repository --region us-east-1 --repository-name refineryguard-cor
 aws ecr create-repository --region us-east-1 --repository-name refineryguard-analytics
 ```
 
-Después ejecuta el script desde Core. El script publica los commits seleccionados de ambos repositorios y devuelve las dos líneas por digest para `terraform.tfvars`. Usa PowerShell 7, AWS CLI, Git, tar y Docker con Buildx.
+Después ejecuta el script desde Core. El script publica los commits seleccionados de ambos repositorios y devuelve las dos líneas por digest para `terraform.tfvars`. Usa Windows PowerShell 5.1 o PowerShell 7, AWS CLI, Git, tar y Docker con Buildx.
 
 ```powershell
-pwsh -NoProfile -File scripts/publish-ecr.ps1 -Region us-east-1
+.\scripts\publish-ecr.ps1 -Region us-east-1
 ```
 
 Para publicar una revisión concreta, usa `-CoreRef` o `-AnalyticsRef` con su SHA o una referencia local. Por defecto toma el último commit de cada checkout. Los archivos locales sin commit, como `.env`, quedan fuera del contexto. Usa un commit aprobado para desplegar. Una imagen solo cambia en ECS al actualizar su referencia en Terraform. Sigue el orden de migración y arranque de la [guía de Terraform](../infra/terraform/README.md).
