@@ -57,6 +57,8 @@ type Job struct {
 	StartedAt   *time.Time      `json:"started_at"`
 	CompletedAt *time.Time      `json:"completed_at"`
 	Version     int             `json:"version"`
+	Indicators  json.RawMessage `json:"indicators"`
+	AsOf        *string         `json:"as_of"`
 	Result      json.RawMessage `json:"result"`
 	Error       json.RawMessage `json:"error"`
 }

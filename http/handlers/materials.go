@@ -58,7 +58,12 @@ func (h Materials) Detail(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
-	result, err := h.Store.Detail(ctx, code)
+	profile := r.Context().Value(sessionKey{}).(requestSession).profile
+	owner := ""
+	if profile.Can("policy:simulate") {
+		owner = profile.UserID
+	}
+	result, err := h.Store.Detail(ctx, code, owner)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		writeError(w, 404, "MATERIAL_NOT_FOUND", "Material no encontrado.", nil)

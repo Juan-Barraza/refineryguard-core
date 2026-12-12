@@ -45,7 +45,7 @@ func (m Materials) List(ctx context.Context, class, search string, page, size in
 	return result, err
 }
 
-func (m Materials) Detail(ctx context.Context, code string) (json.RawMessage, error) {
+func (m Materials) Detail(ctx context.Context, code, owner string) (json.RawMessage, error) {
 	var result json.RawMessage
 	err := m.DB.QueryRow(ctx, `
 		WITH material AS (`+materialSummary+` WHERE m.code=$1)
@@ -86,8 +86,17 @@ func (m Materials) Detail(ctx context.Context, code string) (json.RawMessage, er
 				FROM core.plan_items i JOIN core.plans p ON p.id=i.plan_id
 				WHERE i.material_code=material.code
 			),'[]'::jsonb),
-			'forecast',NULL
+			'forecast',latest.indicators->'forecast',
+            'analysis',CASE WHEN latest.id IS NOT NULL THEN latest.indicators ||
+                jsonb_build_object('job_id',latest.id,'as_of',latest.as_of) END
 		)
-		FROM material`, code).Scan(&result)
+		FROM material
+        LEFT JOIN LATERAL (
+            SELECT j.id,j.as_of,core.analysis_indicators(x.item) AS indicators
+            FROM core.analysis_jobs j
+            CROSS JOIN LATERAL jsonb_array_elements(j.result_payload->'results') x(item)
+            WHERE j.created_by=$2 AND j.status='SUCCEEDED' AND x.item->>'code'=material.code
+            ORDER BY j.as_of DESC,j.created_at DESC,j.id DESC LIMIT 1
+        ) latest ON true`, code, owner).Scan(&result)
 	return result, err
 }

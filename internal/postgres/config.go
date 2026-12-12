@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const RequiredMigration = "0007"
+const RequiredMigration = "0008"
 
 func URLFromEnv() string {
 	if dsn := strings.TrimSpace(os.Getenv("DATABASE_URL")); dsn != "" {
@@ -30,12 +30,16 @@ func URLFromEnv() string {
 	if mode == "" {
 		mode = "require"
 	}
+	query := url.Values{"sslmode": {mode}}
+	if cert := os.Getenv("DB_SSLROOTCERT"); cert != "" {
+		query.Set("sslrootcert", cert)
+	}
 	dsn := url.URL{
 		Scheme:   "postgresql",
 		User:     url.UserPassword(user, os.Getenv("DB_PASSWORD")),
 		Host:     net.JoinHostPort(host, port),
 		Path:     "/" + name,
-		RawQuery: url.Values{"sslmode": {mode}}.Encode(),
+		RawQuery: query.Encode(),
 	}
 	return dsn.String()
 }

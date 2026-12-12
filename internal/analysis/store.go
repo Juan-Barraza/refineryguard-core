@@ -64,9 +64,13 @@ func (s Store) Get(ctx context.Context, actor, id string) (Job, error) {
 		       CASE WHEN j.status='SUCCEEDED' THEN COALESCE((
 		           SELECT jsonb_agg(`+inventory.RecommendationJSON+` ORDER BY r.material_code)
 		           FROM core.recommendations r WHERE r.analysis_job_id=j.id
-		       ),'[]'::jsonb) END
+		       ),'[]'::jsonb) END,
+            CASE WHEN j.status='SUCCEEDED' THEN COALESCE((
+                SELECT jsonb_agg(core.analysis_indicators(x.item) ORDER BY x.ord)
+                FROM jsonb_array_elements(j.result_payload->'results') WITH ORDINALITY x(item,ord)
+            ),'[]'::jsonb) END, j.as_of::text
 		FROM core.analysis_jobs j WHERE j.id=$1::text::uuid AND j.created_by=$2
-	`, id, actor).Scan(&job.ID, &job.Status, &job.CreatedAt, &job.StartedAt, &job.CompletedAt, &job.Version, &job.Error, &job.Result)
+	`, id, actor).Scan(&job.ID, &job.Status, &job.CreatedAt, &job.StartedAt, &job.CompletedAt, &job.Version, &job.Error, &job.Result, &job.Indicators, &job.AsOf)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = ErrNotFound
 	}

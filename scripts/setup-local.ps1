@@ -23,8 +23,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Revisa PostgreSQL y las migraciones del README.' }
         return $rows
     }
-    if ((Invoke-LocalQuery "SELECT count(*) FROM core.schema_migrations WHERE version='0007'") -ne '1') {
-        throw 'Falta la migración 0007. Sigue el README antes de crear usuarios.'
+    if ((Invoke-LocalQuery "SELECT count(*) FROM core.schema_migrations WHERE version='0008'") -ne '1') {
+        throw 'Falta la migración 0008. Sigue el README antes de crear usuarios.'
     }
     if (!$SkipUsers) {
         $accounts = [ordered]@{

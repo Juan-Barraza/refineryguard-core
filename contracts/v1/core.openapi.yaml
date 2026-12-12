@@ -1474,6 +1474,21 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/PlanNeed'
+            analysis:
+              type: object
+              nullable: true
+              description: Indicadores del último análisis exitoso del usuario para este material.
+              required: [job_id, as_of, material_code, forecast, risk, simulation]
+              properties:
+                job_id: {type: string, format: uuid}
+                as_of: {type: string, format: date}
+                material_code: {type: string}
+                forecast:
+                  $ref: '#/components/schemas/AnalysisForecast'
+                risk:
+                  $ref: '#/components/schemas/AnalysisRisk'
+                simulation:
+                  $ref: '#/components/schemas/AnalysisSimulation'
             forecast:
               type: object
               nullable: true
@@ -1524,6 +1539,135 @@ components:
           type: number
           minimum: 0
           nullable: true
+    AnalysisForecast:
+      type: object
+      nullable: true
+      required: [method, monthly_mean, mae, state, training_through]
+      properties:
+        method:
+          type: string
+        monthly_mean:
+          type: number
+          nullable: true
+        mae:
+          type: number
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        training_through:
+          type: string
+          nullable: true
+    AnalysisRisk:
+      type: object
+      nullable: true
+      required: [p, first_window, horizon_months, lead_p50, lead_p90, lead_n, lead_level, on_time_rate, median_delay_days, warnings]
+      properties:
+        p:
+          type: number
+          nullable: true
+        first_window:
+          type: integer
+          nullable: true
+        horizon_months:
+          type: integer
+          nullable: true
+        lead_p50:
+          type: number
+          nullable: true
+        lead_p90:
+          type: number
+          nullable: true
+        lead_n:
+          type: integer
+          nullable: true
+        lead_level:
+          type: string
+          nullable: true
+        on_time_rate:
+          type: number
+          nullable: true
+        median_delay_days:
+          type: number
+          nullable: true
+        warnings:
+          type: array
+          nullable: true
+          items: {type: string}
+    AnalysisPercentiles:
+      type: object
+      required: [p10, p50, p90]
+      properties:
+        p10:
+          type: number
+          nullable: true
+        p50:
+          type: number
+          nullable: true
+        p90:
+          type: number
+          nullable: true
+    AnalysisScenario:
+      type: object
+      nullable: true
+      required: [policy, metrics]
+      properties:
+        policy:
+          $ref: '#/components/schemas/AnalysisPolicy'
+        metrics:
+          $ref: '#/components/schemas/AnalysisMetrics'
+    AnalysisPolicy:
+      type: object
+      required: [pp, sm]
+      properties:
+        pp:
+          type: integer
+          nullable: true
+        sm:
+          type: integer
+          nullable: true
+    AnalysisMetrics:
+      type: object
+      required: [service, shortage_months, avg_stock, inventory_value, orders, cost]
+      properties:
+        service:
+          $ref: '#/components/schemas/AnalysisPercentiles'
+        shortage_months:
+          $ref: '#/components/schemas/AnalysisPercentiles'
+        avg_stock:
+          $ref: '#/components/schemas/AnalysisPercentiles'
+        inventory_value:
+          $ref: '#/components/schemas/AnalysisPercentiles'
+        orders:
+          $ref: '#/components/schemas/AnalysisPercentiles'
+        cost:
+          $ref: '#/components/schemas/AnalysisPercentiles'
+    AnalysisSimulation:
+      type: object
+      nullable: true
+      required: [reference, p90, optimized, feasible]
+      properties:
+        reference:
+          $ref: '#/components/schemas/AnalysisScenario'
+        p90:
+          $ref: '#/components/schemas/AnalysisScenario'
+        optimized:
+          $ref: '#/components/schemas/AnalysisScenario'
+        feasible:
+          type: boolean
+          nullable: true
+    AnalysisIndicators:
+      type: object
+      required: [material_code, forecast, risk, simulation]
+      properties:
+        material_code:
+          type: string
+        forecast:
+          $ref: '#/components/schemas/AnalysisForecast'
+        risk:
+          $ref: '#/components/schemas/AnalysisRisk'
+        simulation:
+          $ref: '#/components/schemas/AnalysisSimulation'
     ForecastSummary:
       type: object
       required: [method, monthly_mean, mae, training_through]
@@ -1728,7 +1872,7 @@ components:
           format: date-time
     Job:
       type: object
-      required: [job_id, status, created_at, version]
+      required: [job_id, status, created_at, version, as_of, indicators]
       properties:
         job_id:
           type: string
@@ -1749,6 +1893,15 @@ components:
         version:
           type: integer
           minimum: 1
+        as_of:
+          type: string
+          format: date
+        indicators:
+          type: array
+          nullable: true
+          description: Resultados por material en SUCCEEDED, incluso si no generaron recomendación.
+          items:
+            $ref: '#/components/schemas/AnalysisIndicators'
         result:
           type: array
           nullable: true
