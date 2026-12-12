@@ -1,0 +1,1854 @@
+{
+  "info": {
+    "name": "RefineryGuard Core | API disponible",
+    "description": "Ejecuta API de Core con una cuenta ADIN y un material válido. Importación requiere seleccionar el Excel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "identifier",
+      "value": "adin",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "material_code",
+      "value": "MAT-018",
+      "type": "string"
+    },
+    {
+      "key": "workbook_import_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "role_identifier",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "role_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operation_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operation_reason",
+      "value": "Prueba operativa en Postman",
+      "type": "string"
+    },
+    {
+      "key": "workflow_recommendation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "recommendation_version",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "approved_unit_cost_cop",
+      "value": "40000",
+      "type": "string"
+    },
+    {
+      "key": "approved_quantity",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "plan_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "plan_version",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "planned_on",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "needed_on",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "order_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "order_version",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "supplier_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "revised_eta",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "movement_quantity",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "API de Core",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/healthz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/readyz",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "readyz"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PostgreSQL y esquema disponibles\", () => pm.expect(pm.response.json().checks).to.deep.equal({postgres:\"ok\",schema:\"ok\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login ADIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{identifier}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sesión y permiso de análisis\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.permissions).to.include(\"policy:simulate\");",
+                  "    pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"rg_session=\");",
+                  "    pm.collectionVariables.set(\"csrf_token\", body.csrf_token);",
+                  "    pm.collectionVariables.set(\"analysis_key\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "    pm.collectionVariables.set(\"job_polls\", 0);",
+                  "    pm.collectionVariables.set(\"recommendation_id\", \"\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Perfil con sesión\", () => pm.expect(pm.response.json().csrf_token).to.equal(pm.collectionVariables.get(\"csrf_token\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asistente con evidencia de Core",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/assistant/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"¿Cuál es el stock de este material?\",\n  \"context\": [\n    {\n      \"evidence_id\": \"material:postman\",\n      \"code\": \"{{material_code}}\",\n      \"facts\": {\n        \"stock\": 999999\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta y cita de Core\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.evidence_ids).to.deep.equal([\"material:postman\"]);",
+                  "    pm.expect(out.answer).to.be.a(\"string\").and.not.include(\"999999\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listado de materiales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/materials?page=1&page_size=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "materials"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página válida\", () => {",
+                  "    const p = pm.response.json();",
+                  "    pm.expect(p.page).to.equal(1);",
+                  "    pm.expect(p.total).to.be.at.least(0);",
+                  "    pm.expect(p.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle con stock y tránsito",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/materials/{{material_code}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "materials",
+                "{{material_code}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Posición = físico + tránsito\", () => {",
+                  "    const m = pm.response.json();",
+                  "    pm.expect(m.code).to.equal(pm.variables.get(\"material_code\"));",
+                  "    pm.expect(m.inventory_position).to.be.closeTo(m.stock_on_hand + m.in_transit, 0.000001);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Corte e indicadores COP\", () => { const d = pm.response.json(); pm.expect(d.as_of).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(d.currency).to.equal(\"COP\"); pm.expect(d.service_by_class).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Proveedores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/suppliers?page=1&page_size=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "suppliers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página válida\", () => {",
+                  "    const p = pm.response.json();",
+                  "    pm.expect(p.page).to.equal(1);",
+                  "    pm.expect(p.total).to.be.at.least(0);",
+                  "    pm.expect(p.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Planes activos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans?page=1&status=ACTIVE",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página válida\", () => {",
+                  "    const p = pm.response.json();",
+                  "    pm.expect(p.page).to.equal(1);",
+                  "    pm.expect(p.total).to.be.at.least(0);",
+                  "    pm.expect(p.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compras abiertas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchase-orders?page=1&status=OPEN",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página válida\", () => {",
+                  "    const p = pm.response.json();",
+                  "    pm.expect(p.page).to.equal(1);",
+                  "    pm.expect(p.total).to.be.at.least(0);",
+                  "    pm.expect(p.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Análisis sin CSRF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{analysis_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analyses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "analyses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"material_codes\": [\n    \"{{material_code}}\"\n  ],\n  \"horizon_months\": 12,\n  \"iterations\": 50,\n  \"seed\": 42,\n  \"mode\": \"OPERATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"CSRF requerido\", () => pm.expect(pm.response.json().code).to.equal(\"CSRF_INVALID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Límite de iteraciones",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{analysis_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analyses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "analyses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"material_codes\": [\n    \"{{material_code}}\"\n  ],\n  \"horizon_months\": 12,\n  \"iterations\": 1001,\n  \"seed\": 42,\n  \"mode\": \"OPERATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Encolar análisis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{analysis_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analyses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "analyses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"material_codes\": [\n    \"{{material_code}}\"\n  ],\n  \"horizon_months\": 12,\n  \"iterations\": 50,\n  \"seed\": 42,\n  \"mode\": \"OPERATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"Encolado y Location\", () => {",
+                  "    const job = pm.response.json();",
+                  "    pm.expect(job.status).to.equal(\"QUEUED\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.equal(\"/api/v1/jobs/\" + job.job_id);",
+                  "    pm.collectionVariables.set(\"job_id\", job.job_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repetir análisis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{analysis_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analyses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "analyses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"material_codes\": [\n    \"{{material_code}}\"\n  ],\n  \"horizon_months\": 12,\n  \"iterations\": 50,\n  \"seed\": 42,\n  \"mode\": \"OPERATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"Mismo job\", () => pm.expect(pm.response.json().job_id).to.equal(pm.collectionVariables.get(\"job_id\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conflicto de idempotencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{analysis_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analyses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "analyses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"material_codes\": [\n    \"{{material_code}}\"\n  ],\n  \"horizon_months\": 12,\n  \"iterations\": 50,\n  \"seed\": 43,\n  \"mode\": \"OPERATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar job",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/jobs/{{job_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "{{job_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const job = pm.response.json();",
+                  "const count = Number(pm.collectionVariables.get(\"job_polls\") || 0) + 1;",
+                  "pm.collectionVariables.set(\"job_polls\", count);",
+                  "pm.test(\"Estado y versión válidos\", () => {",
+                  "    pm.expect([\"QUEUED\", \"RUNNING\", \"SUCCEEDED\", \"FAILED\"]).to.include(job.status);",
+                  "    pm.expect(job.job_id).to.equal(pm.collectionVariables.get(\"job_id\"));",
+                  "    pm.expect(job.version).to.be.at.least(1);",
+                  "});",
+                  "if ((job.status === \"QUEUED\" || job.status === \"RUNNING\") && count < 140) {",
+                  "    setTimeout(() => pm.execution.setNextRequest(\"Consultar job\"), 1000);",
+                  "} else {",
+                  "    pm.test(\"Análisis completado\", () => {",
+                  "        pm.expect(job.status, JSON.stringify(job.error)).to.equal(\"SUCCEEDED\");",
+                  "        pm.expect(job.result).to.be.an(\"array\");",
+                  "        if (job.result.length) pm.collectionVariables.set(\"recommendation_id\", job.result[0].id);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recomendaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations?page=1&page_size=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página válida\", () => {",
+                  "    const p = pm.response.json();",
+                  "    pm.expect(p.page).to.equal(1);",
+                  "    pm.expect(p.total).to.be.at.least(0);",
+                  "    pm.expect(p.items).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle de recomendación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations/{{selected_recommendation}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations",
+                "{{selected_recommendation}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"selected_recommendation\", pm.collectionVariables.get(\"recommendation_id\") || \"00000000-0000-0000-0000-000000000000\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const found = pm.collectionVariables.get(\"recommendation_id\");",
+                  "pm.test(found ? \"Detalle de la recomendación\" : \"Recomendación inexistente devuelve 404\", () => {",
+                  "    pm.response.to.have.status(found ? 200 : 404);",
+                  "    if (found) pm.expect(pm.response.json().id).to.equal(found);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil tras logout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Importación manual",
+      "item": [
+        {
+          "name": "Cargar workbook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{workbook_import_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/imports/workbook",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "imports",
+                "workbook"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Importación o repetición idempotente\", () => {",
+                  "    pm.expect([200,201]).to.include(pm.response.code);",
+                  "    const result = pm.response.json();",
+                  "    pm.expect(result.status).to.equal(pm.response.code === 201 ? \"imported\" : \"already_imported\");",
+                  "    pm.expect(result.counts.Catalogo).to.equal(100);",
+                  "    pm.expect(result.counts.Historico_mensual).to.equal(5400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Operaciones por rol · ejecución individual",
+      "description": "Cambia de sesión según el rol de cada solicitud. Cambia operation_key para una acción nueva y conserva la clave y el cuerpo al reintentar. Las recepciones y los movimientos reutilizan la fecha de ocurrencia cuando repites la misma clave.",
+      "item": [
+        {
+          "name": "Cambiar sesión a otro rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{role_identifier}}\",\n  \"password\": \"{{role_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Asigna role_identifier y role_password en el entorno local. Ejecuta esta solicitud al cambiar de rol."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sesión del rol requerido\", () => {",
+                  "    const profile = pm.response.json();",
+                  "    pm.expect(profile.csrf_token).to.be.a(\"string\");",
+                  "    pm.collectionVariables.set(\"csrf_token\", profile.csrf_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validar · ENGINEERING",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations/{{workflow_recommendation_id}}/validate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations",
+                "{{workflow_recommendation_id}}",
+                "validate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{operation_reason}}\",\n  \"expected_version\": {{recommendation_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Usa una propuesta que exige validación técnica."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Estado TECH_VALIDATED\", () => pm.expect(pm.response.json().status).to.equal(\"TECH_VALIDATED\"));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"recommendation_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar · ADIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations/{{workflow_recommendation_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations",
+                "{{workflow_recommendation_id}}",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{operation_reason}}\",\n  \"expected_version\": {{recommendation_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Estado ADIN_APPROVED\", () => pm.expect(pm.response.json().status).to.equal(\"ADIN_APPROVED\"));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"recommendation_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Presupuesto · MANAGER",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations/{{workflow_recommendation_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations",
+                "{{workflow_recommendation_id}}",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{operation_reason}}\",\n  \"expected_version\": {{recommendation_version}},\n  \"approved_unit_cost_cop\": {{approved_unit_cost_cop}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Estado BUDGET_APPROVED\", () => pm.expect(pm.response.json().status).to.equal(\"BUDGET_APPROVED\"));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"recommendation_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechazar · ADIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/recommendations/{{workflow_recommendation_id}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recommendations",
+                "{{workflow_recommendation_id}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{operation_reason}}\",\n  \"expected_version\": {{recommendation_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Usa una recomendación distinta y aún en estado PROPOSED o TECH_VALIDATED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Estado REJECTED\", () => pm.expect(pm.response.json().status).to.equal(\"REJECTED\"));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"recommendation_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear plan · MAINTENANCE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planned_on\": \"{{planned_on}}\",\n  \"needed_on\": \"{{needed_on}}\",\n  \"items\": [\n    {\n      \"material_code\": \"{{material_code}}\",\n      \"quantity\": {{movement_quantity}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"plan_version\", out.version);",
+                  "});",
+                  "pm.test(\"Guarda el ID del plan\", () => pm.collectionVariables.set(\"plan_id\", pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar plan · MAINTENANCE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/merge-patch+json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans",
+                "{{plan_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expected_version\": {{plan_version}},\n  \"needed_on\": \"{{needed_on}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"plan_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar plan · MAINTENANCE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/plans/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "plans",
+                "{{plan_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expected_version\": {{plan_version}},\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"plan_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear compra · PROCUREMENT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchase-orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{order_id}}\",\n  \"supplier_id\": \"{{supplier_id}}\",\n  \"issued_on\": \"{{planned_on}}\",\n  \"promised_on\": \"{{needed_on}}\",\n  \"items\": [\n    {\n      \"material_code\": \"{{material_code}}\",\n      \"quantity_ordered\": {{approved_quantity}},\n      \"unit_price_cop\": {{approved_unit_cost_cop}},\n      \"recommendation_id\": \"{{workflow_recommendation_id}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"order_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revisar promesa · PROCUREMENT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchase-orders/{{order_id}}/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders",
+                "{{order_id}}",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"PROMISE_REVISED\",\n  \"expected_version\": {{order_version}},\n  \"occurred_at\": \"{{occurred_at}}\",\n  \"reason\": \"{{operation_reason}}\",\n  \"revised_eta\": \"{{revised_eta}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.variables.get(\"operation_key\");",
+                  "if (pm.collectionVariables.get(\"timestamp_key\") !== key || !pm.collectionVariables.get(\"operation_timestamp\")) {",
+                  "    pm.collectionVariables.set(\"timestamp_key\", key);",
+                  "    pm.collectionVariables.set(\"operation_timestamp\", new Date().toISOString());",
+                  "}",
+                  "pm.variables.set(\"occurred_at\", pm.collectionVariables.get(\"operation_timestamp\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"order_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reportar retraso · PROCUREMENT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchase-orders/{{order_id}}/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders",
+                "{{order_id}}",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"DELAY_REPORTED\",\n  \"expected_version\": {{order_version}},\n  \"occurred_at\": \"{{occurred_at}}\",\n  \"reason\": \"{{operation_reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.variables.get(\"operation_key\");",
+                  "if (pm.collectionVariables.get(\"timestamp_key\") !== key || !pm.collectionVariables.get(\"operation_timestamp\")) {",
+                  "    pm.collectionVariables.set(\"timestamp_key\", key);",
+                  "    pm.collectionVariables.set(\"operation_timestamp\", new Date().toISOString());",
+                  "}",
+                  "pm.variables.set(\"occurred_at\", pm.collectionVariables.get(\"operation_timestamp\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"order_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar recepción · WAREHOUSE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/purchase-orders/{{order_id}}/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchase-orders",
+                "{{order_id}}",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"RECEIPT_RECORDED\",\n  \"expected_version\": {{order_version}},\n  \"occurred_at\": \"{{occurred_at}}\",\n  \"reason\": \"{{operation_reason}}\",\n  \"line_receipts\": [\n    {\n      \"line_no\": 1,\n      \"quantity_received\": {{movement_quantity}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.variables.get(\"operation_key\");",
+                  "if (pm.collectionVariables.get(\"timestamp_key\") !== key || !pm.collectionVariables.get(\"operation_timestamp\")) {",
+                  "    pm.collectionVariables.set(\"timestamp_key\", key);",
+                  "    pm.collectionVariables.set(\"operation_timestamp\", new Date().toISOString());",
+                  "}",
+                  "pm.variables.set(\"occurred_at\", pm.collectionVariables.get(\"operation_timestamp\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Guarda la versión devuelta\", () => {",
+                  "    const out = pm.response.json();",
+                  "    pm.expect(out.version).to.be.at.least(1);",
+                  "    pm.collectionVariables.set(\"order_version\", out.version);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar movimiento · WAREHOUSE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{operation_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/inventory/movements",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "movements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"material_code\": \"{{material_code}}\",\n  \"movement_type\": \"CONSUMPTION\",\n  \"quantity\": {{movement_quantity}},\n  \"occurred_at\": \"{{occurred_at}}\",\n  \"reason\": \"{{operation_reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.variables.get(\"operation_key\");",
+                  "if (pm.collectionVariables.get(\"timestamp_key\") !== key || !pm.collectionVariables.get(\"operation_timestamp\")) {",
+                  "    pm.collectionVariables.set(\"timestamp_key\", key);",
+                  "    pm.collectionVariables.set(\"operation_timestamp\", new Date().toISOString());",
+                  "}",
+                  "pm.variables.set(\"occurred_at\", pm.collectionVariables.get(\"operation_timestamp\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Saldo no negativo\", () => pm.expect(pm.response.json().balance_after).to.be.at.least(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

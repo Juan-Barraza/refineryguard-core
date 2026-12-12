@@ -1,0 +1,489 @@
+{
+  "info": {
+    "name": "RefineryGuard Analytics | Smoke local",
+    "description": "Prueba la API privada por loopback con datos sintéticos. Configura analytics_token solo en una variable local de Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{analytics_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "analytics_base_url",
+      "value": "http://127.0.0.1:8001",
+      "type": "string"
+    },
+    {
+      "key": "analytics_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Proceso activo\", function () {",
+              "    pm.expect(pm.response.json()).to.deep.equal({ status: \"ok\" });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{analytics_base_url}}/healthz",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "healthz"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Readiness",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Servicio responde\", function () {",
+              "    pm.expect(pm.response.json()).to.deep.equal({ status: \"ready\" });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{analytics_base_url}}/readyz",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "readyz"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Analyze sin token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Challenge Bearer\", function () {",
+              "    pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.equal(\"Bearer\");",
+              "    pm.expect(pm.response.json().detail).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/analyze",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "analyze"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"run_id\": \"smoke-run-001\",\n  \"snapshot_hash\": \"smoke-synthetic-001\",\n  \"as_of\": \"2026-11-30\",\n  \"seed\": 42,\n  \"iterations\": 1,\n  \"horizon_months\": 1,\n  \"mode\": \"operational\",\n  \"materials\": [\n    {\n      \"code\": \"SMOKE-D\",\n      \"material_class\": \"D\",\n      \"lead_days\": 21,\n      \"stock\": 1\n    }\n  ],\n  \"orders\": [],\n  \"plans\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Analyze rechaza exceso de iteraciones",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"El error identifica iterations\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.detail).to.be.an(\"array\");",
+              "    pm.expect(body.detail.some(error => error.loc.includes(\"iterations\"))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/analyze",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "analyze"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"run_id\": \"smoke-run-001\",\n  \"snapshot_hash\": \"smoke-synthetic-001\",\n  \"as_of\": \"2026-11-30\",\n  \"seed\": 42,\n  \"iterations\": 1001,\n  \"horizon_months\": 1,\n  \"mode\": \"operational\",\n  \"materials\": [\n    {\n      \"code\": \"SMOKE-D\",\n      \"material_class\": \"D\",\n      \"lead_days\": 21,\n      \"stock\": 1\n    }\n  ],\n  \"orders\": [],\n  \"plans\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Analyze conserva identidad y códigos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"El análisis devuelve los ocho campos de correlación\", function () {",
+              "    const sent = JSON.parse(pm.request.body.raw);",
+              "    const received = pm.response.json();",
+              "    [\"schema_version\", \"run_id\", \"snapshot_hash\", \"as_of\", \"seed\", \"horizon_months\", \"iterations\", \"mode\"].forEach(field => {",
+              "        pm.expect(received[field], field).to.equal(sent[field]);",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Un resultado por material y salida D/E\", function () {",
+              "    const results = pm.response.json().results;",
+              "    pm.expect(results.map(row => row.code)).to.deep.equal([\"SMOKE-D\"]);",
+              "    pm.expect(results[0].forecast).to.equal(null);",
+              "    pm.expect(results[0].proposal).to.equal(null);",
+              "    pm.expect(results[0].plan_actions).to.deep.equal([]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/analyze",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "analyze"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"run_id\": \"smoke-run-001\",\n  \"snapshot_hash\": \"smoke-synthetic-001\",\n  \"as_of\": \"2026-11-30\",\n  \"seed\": 42,\n  \"iterations\": 1,\n  \"horizon_months\": 1,\n  \"mode\": \"operational\",\n  \"materials\": [\n    {\n      \"code\": \"SMOKE-D\",\n      \"material_class\": \"D\",\n      \"lead_days\": 21,\n      \"stock\": 1\n    }\n  ],\n  \"orders\": [],\n  \"plans\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Analyze pronostica un código nuevo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Código nuevo usa RCA y calcula la política de referencia\", function () {",
+              "    const rows = pm.response.json().results;",
+              "    pm.expect(rows.map(row => row.code)).to.deep.equal([\"PART-NEW\"]);",
+              "    pm.expect(rows[0].forecast.method).to.equal(\"reference_rca\");",
+              "    pm.expect(rows[0].forecast.monthly_mean).to.be.closeTo(0.25, 0.000001);",
+              "    pm.expect(rows[0].reference).to.deep.equal({ pp: 1, sm: 3, qty: 3 });",
+              "});",
+              "",
+              "pm.test(\"Devuelve una compra y una simulación privada\", function () {",
+              "    const result = pm.response.json().results[0];",
+              "    pm.expect(result.action).to.equal(\"BUY\");",
+              "    pm.expect(result.simulation).to.have.property(\"optimized\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/analyze",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "analyze"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"run_id\": \"smoke-new-001\",\n  \"snapshot_hash\": \"smoke-new-fixture\",\n  \"as_of\": \"2027-05-01\",\n  \"seed\": 42,\n  \"iterations\": 50,\n  \"horizon_months\": 12,\n  \"mode\": \"operational\",\n  \"materials\": [\n    {\n      \"code\": \"PART-NEW\",\n      \"material_class\": \"C\",\n      \"new\": true,\n      \"installed\": 30,\n      \"lead_days\": 30,\n      \"stock\": 0,\n      \"unit_cost\": \"40000\",\n      \"history\": []\n    }\n  ],\n  \"orders\": [],\n  \"plans\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Assistant rechaza token inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Challenge Bearer\", function () {",
+              "    pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.equal(\"Bearer\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/assistant",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "assistant"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"request_id\": \"smoke-assistant-001\",\n  \"question\": \"¿Por qué revisar la política?\",\n  \"source\": \"challenge\",\n  \"context\": [\n    {\n      \"evidence_id\": \"policy:synthetic-1\",\n      \"code\": \"SMOKE-A\",\n      \"stock\": 3,\n      \"pp\": 1,\n      \"sm\": 4,\n      \"qty\": 0,\n      \"reason_codes\": [\n        \"POSITION_ABOVE_PP\"\n      ],\n      \"source\": \"challenge\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "invalid-postman-fixture-token",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Assistant cita la evidencia enviada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"ID, respuesta y evidencia\", function () {",
+              "    const sent = JSON.parse(pm.request.body.raw);",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.request_id).to.equal(sent.request_id);",
+              "    pm.expect(body.answer).to.be.a(\"string\").and.not.be.empty;",
+              "    pm.expect(body.evidence_ids).to.deep.equal(sent.context.map(evidence => evidence.evidence_id));",
+              "    pm.expect(body.warnings).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/assistant",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "assistant"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"request_id\": \"smoke-assistant-001\",\n  \"question\": \"¿Por qué revisar la política?\",\n  \"source\": \"challenge\",\n  \"context\": [\n    {\n      \"evidence_id\": \"policy:synthetic-1\",\n      \"code\": \"SMOKE-A\",\n      \"stock\": 3,\n      \"pp\": 1,\n      \"sm\": 4,\n      \"qty\": 0,\n      \"reason_codes\": [\n        \"POSITION_ABOVE_PP\"\n      ],\n      \"source\": \"challenge\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Assistant rechaza evidencia duplicada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"Devuelve el error de evidencia\", function () {",
+              "    pm.expect(pm.response.json().detail).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{analytics_base_url}}/internal/v1/assistant",
+          "host": [
+            "{{analytics_base_url}}"
+          ],
+          "path": [
+            "internal",
+            "v1",
+            "assistant"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": \"1.0\",\n  \"request_id\": \"smoke-assistant-001\",\n  \"question\": \"¿Por qué revisar la política?\",\n  \"source\": \"challenge\",\n  \"context\": [\n    {\n      \"evidence_id\": \"policy:synthetic-1\",\n      \"code\": \"SMOKE-A\",\n      \"stock\": 3,\n      \"pp\": 1,\n      \"sm\": 4,\n      \"qty\": 0,\n      \"reason_codes\": [\n        \"POSITION_ABOVE_PP\"\n      ],\n      \"source\": \"challenge\"\n    },\n    {\n      \"evidence_id\": \"policy:synthetic-1\",\n      \"code\": \"SMOKE-A\",\n      \"stock\": 3,\n      \"pp\": 1,\n      \"sm\": 4,\n      \"qty\": 0,\n      \"reason_codes\": [\n        \"POSITION_ABOVE_PP\"\n      ],\n      \"source\": \"challenge\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
