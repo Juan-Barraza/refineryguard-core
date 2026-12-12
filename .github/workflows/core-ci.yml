@@ -14,8 +14,10 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_PASSWORD: ci-only
+          PGUSER: postgres
+          PGHOST: 127.0.0.1
         options: >-
-          --health-cmd 'pg_isready -U postgres'
+          --health-cmd=pg_isready
           --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v4
@@ -27,9 +29,9 @@ jobs:
       - name: Apply schema and verify the Analytics projection
         run: |
           for migration in migrations/*.sql; do
-            docker exec -i "${{ job.services.postgres.id }}" psql -X -v ON_ERROR_STOP=1 -U postgres < "$migration"
+            docker exec -i "${{ job.services.postgres.id }}" psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -U postgres < "$migration"
           done
-          docker exec -i "${{ job.services.postgres.id }}" psql -X -v ON_ERROR_STOP=1 -U postgres < scripts/check_analysis_projection.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -U postgres < scripts/check_analysis_projection.sql
       - run: docker build -f infra/Dockerfile .
   terraform:
     runs-on: ubuntu-latest
