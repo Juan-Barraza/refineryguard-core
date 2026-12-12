@@ -1,0 +1,816 @@
+{
+  "schema_version": "1.0",
+  "run_id": "fixture-run-001",
+  "as_of": "2027-05-01",
+  "seed": 42,
+  "horizon_months": 12,
+  "iterations": 50,
+  "mode": "operational",
+  "snapshot_hash": "fixture-snapshot-001",
+  "results": [
+    {
+      "code": "PART-A",
+      "forecast": {
+        "method": "baseline",
+        "monthly_mean": 1.5,
+        "mae": null,
+        "baseline_score": null,
+        "state": "INSUFFICIENT"
+      },
+      "risk": {
+        "p": 1.0,
+        "first_window": 2,
+        "horizon_months": 12,
+        "lead_p50": null,
+        "lead_p90": null,
+        "lead_n": 0,
+        "lead_level": "unavailable",
+        "on_time_rate": null,
+        "median_delay_days": null,
+        "warnings": [
+          "NO_LEAD_PROFILE"
+        ]
+      },
+      "reference": {
+        "pp": 2,
+        "sm": 8,
+        "qty": 6
+      },
+      "proposal": {
+        "pp": 3,
+        "sm": 18,
+        "qty": 16
+      },
+      "action": "BUY",
+      "due_on": "2027-05-01",
+      "priority": "HIGH",
+      "reason_codes": [
+        "REORDER_POINT_REACHED",
+        "PROJECTED_SHORTAGE",
+        "POLICY_CHANGE"
+      ],
+      "requires_technical": true,
+      "simulation": {
+        "reference": {
+          "policy": {
+            "pp": 2,
+            "sm": 8
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.888235294117647,
+              "p50": 0.9375,
+              "p90": 1.0
+            },
+            "shortage_months": {
+              "p10": 0.0,
+              "p50": 1.0,
+              "p90": 2.0
+            },
+            "avg_stock": {
+              "p10": 2.408333333333333,
+              "p50": 2.75,
+              "p90": 3.0083333333333333
+            },
+            "inventory_value": {
+              "p10": 602083.3333333333,
+              "p50": 687500.0,
+              "p90": 752083.3333333334
+            },
+            "orders": {
+              "p10": 3.0,
+              "p50": 3.0,
+              "p90": 3.0
+            },
+            "cost": {
+              "p10": 890833.336,
+              "p50": 2150000.0,
+              "p90": 3395833.33
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "p90": {
+          "policy": {
+            "pp": 2,
+            "sm": 8
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.888235294117647,
+              "p50": 0.9375,
+              "p90": 1.0
+            },
+            "shortage_months": {
+              "p10": 0.0,
+              "p50": 1.0,
+              "p90": 2.0
+            },
+            "avg_stock": {
+              "p10": 2.408333333333333,
+              "p50": 2.75,
+              "p90": 3.0083333333333333
+            },
+            "inventory_value": {
+              "p10": 602083.3333333333,
+              "p50": 687500.0,
+              "p90": 752083.3333333334
+            },
+            "orders": {
+              "p10": 3.0,
+              "p50": 3.0,
+              "p90": 3.0
+            },
+            "cost": {
+              "p10": 890833.336,
+              "p50": 2150000.0,
+              "p90": 3395833.33
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "optimized": {
+          "policy": {
+            "pp": 3,
+            "sm": 18
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.8888888888888888,
+              "p50": 0.9411764705882353,
+              "p90": 1.0
+            },
+            "shortage_months": {
+              "p10": 0.0,
+              "p50": 1.0,
+              "p90": 1.0
+            },
+            "avg_stock": {
+              "p10": 6.983333333333333,
+              "p50": 7.708333333333334,
+              "p90": 9.0
+            },
+            "inventory_value": {
+              "p10": 1745833.3333333333,
+              "p50": 1927083.3333333335,
+              "p90": 2250000.0
+            },
+            "orders": {
+              "p10": 1.0,
+              "p50": 2.0,
+              "p90": 2.0
+            },
+            "cost": {
+              "p10": 866250.003,
+              "p50": 2118750.0,
+              "p90": 3351250.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": {
+            "years": 1,
+            "lead_percentile": 50,
+            "extra_units": 0
+          }
+        },
+        "frontier": [
+          {
+            "policy": {
+              "pp": 3,
+              "sm": 18
+            },
+            "metrics": {
+              "service": {
+                "p10": 0.8888888888888888,
+                "p50": 0.9411764705882353,
+                "p90": 1.0
+              },
+              "shortage_months": {
+                "p10": 0.0,
+                "p50": 1.0,
+                "p90": 1.0
+              },
+              "avg_stock": {
+                "p10": 6.983333333333333,
+                "p50": 7.708333333333334,
+                "p90": 9.0
+              },
+              "inventory_value": {
+                "p10": 1745833.3333333333,
+                "p50": 1927083.3333333335,
+                "p90": 2250000.0
+              },
+              "orders": {
+                "p10": 1.0,
+                "p50": 2.0,
+                "p90": 2.0
+              },
+              "cost": {
+                "p10": 866250.003,
+                "p50": 2118750.0,
+                "p90": 3351250.0
+              },
+              "min_stock": 0,
+              "iterations": 50
+            },
+            "settings": {
+              "years": 1,
+              "lead_percentile": 50,
+              "extra_units": 0
+            }
+          }
+        ],
+        "feasible": true,
+        "tradeoff": null,
+        "service_target": 0.9,
+        "requires_technical": true,
+        "warnings": []
+      },
+      "plan_actions": []
+    },
+    {
+      "code": "PART-B",
+      "forecast": {
+        "method": "baseline",
+        "monthly_mean": 1.0,
+        "mae": null,
+        "baseline_score": null,
+        "state": "INSUFFICIENT"
+      },
+      "risk": {
+        "p": 1.0,
+        "first_window": 1,
+        "horizon_months": 12,
+        "lead_p50": null,
+        "lead_p90": null,
+        "lead_n": 0,
+        "lead_level": "unavailable",
+        "on_time_rate": null,
+        "median_delay_days": null,
+        "warnings": [
+          "NO_LEAD_PROFILE"
+        ]
+      },
+      "reference": {
+        "pp": 1,
+        "sm": 2,
+        "qty": 0
+      },
+      "proposal": {
+        "pp": 1,
+        "sm": 2,
+        "qty": 0
+      },
+      "action": "EXPEDITE",
+      "due_on": "2027-05-01",
+      "priority": "HIGH",
+      "reason_codes": [
+        "POSITION_ABOVE_PP",
+        "PROJECTED_SHORTAGE",
+        "OPEN_ORDER_LATE",
+        "NO_FEASIBLE_POLICY"
+      ],
+      "requires_technical": false,
+      "simulation": {
+        "reference": {
+          "policy": {
+            "pp": 1,
+            "sm": 2
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.5833333333333334,
+              "p50": 0.5833333333333334,
+              "p90": 0.5833333333333334
+            },
+            "shortage_months": {
+              "p10": 5.0,
+              "p50": 5.0,
+              "p90": 5.0
+            },
+            "avg_stock": {
+              "p10": 0.25,
+              "p50": 0.25,
+              "p90": 0.25
+            },
+            "inventory_value": {
+              "p10": 30000.0,
+              "p50": 30000.0,
+              "p90": 30000.0
+            },
+            "orders": {
+              "p10": 6.0,
+              "p50": 6.0,
+              "p90": 6.0
+            },
+            "cost": {
+              "p10": 7506000.0,
+              "p50": 7506000.0,
+              "p90": 7506000.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "p90": {
+          "policy": {
+            "pp": 1,
+            "sm": 2
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.5833333333333334,
+              "p50": 0.5833333333333334,
+              "p90": 0.5833333333333334
+            },
+            "shortage_months": {
+              "p10": 5.0,
+              "p50": 5.0,
+              "p90": 5.0
+            },
+            "avg_stock": {
+              "p10": 0.25,
+              "p50": 0.25,
+              "p90": 0.25
+            },
+            "inventory_value": {
+              "p10": 30000.0,
+              "p50": 30000.0,
+              "p90": 30000.0
+            },
+            "orders": {
+              "p10": 6.0,
+              "p50": 6.0,
+              "p90": 6.0
+            },
+            "cost": {
+              "p10": 7506000.0,
+              "p50": 7506000.0,
+              "p90": 7506000.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "optimized": {
+          "policy": {
+            "pp": 1,
+            "sm": 2
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.5833333333333334,
+              "p50": 0.5833333333333334,
+              "p90": 0.5833333333333334
+            },
+            "shortage_months": {
+              "p10": 5.0,
+              "p50": 5.0,
+              "p90": 5.0
+            },
+            "avg_stock": {
+              "p10": 0.25,
+              "p50": 0.25,
+              "p90": 0.25
+            },
+            "inventory_value": {
+              "p10": 30000.0,
+              "p50": 30000.0,
+              "p90": 30000.0
+            },
+            "orders": {
+              "p10": 6.0,
+              "p50": 6.0,
+              "p90": 6.0
+            },
+            "cost": {
+              "p10": 7506000.0,
+              "p50": 7506000.0,
+              "p90": 7506000.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "frontier": [
+          {
+            "policy": {
+              "pp": 3,
+              "sm": 24
+            },
+            "metrics": {
+              "service": {
+                "p10": 0.8333333333333334,
+                "p50": 0.8333333333333334,
+                "p90": 0.8333333333333334
+              },
+              "shortage_months": {
+                "p10": 2.0,
+                "p50": 2.0,
+                "p90": 2.0
+              },
+              "avg_stock": {
+                "p10": 13.666666666666666,
+                "p50": 13.666666666666666,
+                "p90": 13.666666666666666
+              },
+              "inventory_value": {
+                "p10": 1640000.0,
+                "p50": 1640000.0,
+                "p90": 1640000.0
+              },
+              "orders": {
+                "p10": 1.0,
+                "p50": 1.0,
+                "p90": 1.0
+              },
+              "cost": {
+                "p10": 2978000.0,
+                "p50": 2978000.0,
+                "p90": 2978000.0
+              },
+              "min_stock": 0,
+              "iterations": 50
+            },
+            "settings": {
+              "years": 2,
+              "lead_percentile": 50,
+              "extra_units": 0
+            }
+          }
+        ],
+        "feasible": false,
+        "tradeoff": {
+          "policy": {
+            "pp": 3,
+            "sm": 24
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.8333333333333334,
+              "p50": 0.8333333333333334,
+              "p90": 0.8333333333333334
+            },
+            "shortage_months": {
+              "p10": 2.0,
+              "p50": 2.0,
+              "p90": 2.0
+            },
+            "avg_stock": {
+              "p10": 13.666666666666666,
+              "p50": 13.666666666666666,
+              "p90": 13.666666666666666
+            },
+            "inventory_value": {
+              "p10": 1640000.0,
+              "p50": 1640000.0,
+              "p90": 1640000.0
+            },
+            "orders": {
+              "p10": 1.0,
+              "p50": 1.0,
+              "p90": 1.0
+            },
+            "cost": {
+              "p10": 2978000.0,
+              "p50": 2978000.0,
+              "p90": 2978000.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": {
+            "years": 2,
+            "lead_percentile": 50,
+            "extra_units": 0
+          }
+        },
+        "service_target": 0.95,
+        "requires_technical": false,
+        "warnings": [
+          "NO_FEASIBLE_POLICY"
+        ]
+      },
+      "plan_actions": []
+    },
+    {
+      "code": "PART-C",
+      "forecast": {
+        "method": null,
+        "monthly_mean": null,
+        "mae": null,
+        "baseline_score": null,
+        "state": "INSUFFICIENT"
+      },
+      "risk": {
+        "p": null,
+        "first_window": null,
+        "horizon_months": 12,
+        "lead_p50": null,
+        "lead_p90": null,
+        "lead_n": 0,
+        "lead_level": "unavailable",
+        "on_time_rate": null,
+        "median_delay_days": null,
+        "warnings": [
+          "NO_LEAD_PROFILE"
+        ]
+      },
+      "reference": {
+        "pp": 1,
+        "sm": 1,
+        "qty": 0
+      },
+      "proposal": {
+        "pp": 1,
+        "sm": 1,
+        "qty": 0
+      },
+      "action": "NONE",
+      "due_on": null,
+      "priority": "LOW",
+      "reason_codes": [
+        "POSITION_ABOVE_PP",
+        "NO_DEMAND_HISTORY"
+      ],
+      "requires_technical": false,
+      "simulation": null,
+      "plan_actions": []
+    },
+    {
+      "code": "PART-NEW",
+      "forecast": {
+        "method": "reference_rca",
+        "monthly_mean": 0.25,
+        "mae": null,
+        "baseline_score": null,
+        "state": "NEW_CODE"
+      },
+      "risk": {
+        "p": 0.94,
+        "first_window": 1,
+        "horizon_months": 12,
+        "lead_p50": null,
+        "lead_p90": null,
+        "lead_n": 0,
+        "lead_level": "unavailable",
+        "on_time_rate": null,
+        "median_delay_days": null,
+        "warnings": [
+          "NO_LEAD_PROFILE"
+        ]
+      },
+      "reference": {
+        "pp": 1,
+        "sm": 3,
+        "qty": 3
+      },
+      "proposal": {
+        "pp": 1,
+        "sm": 6,
+        "qty": 6
+      },
+      "action": "BUY",
+      "due_on": "2027-05-01",
+      "priority": "HIGH",
+      "reason_codes": [
+        "REORDER_POINT_REACHED",
+        "PROJECTED_SHORTAGE",
+        "POLICY_CHANGE"
+      ],
+      "requires_technical": false,
+      "simulation": {
+        "reference": {
+          "policy": {
+            "pp": 1,
+            "sm": 3
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.6666666666666666,
+              "p50": 1.0,
+              "p90": 1.0
+            },
+            "shortage_months": {
+              "p10": 0.0,
+              "p50": 0.0,
+              "p90": 1.0
+            },
+            "avg_stock": {
+              "p10": 1.8333333333333333,
+              "p50": 2.1666666666666665,
+              "p90": 2.6666666666666665
+            },
+            "inventory_value": {
+              "p10": 73333.33333333333,
+              "p50": 86666.66666666666,
+              "p90": 106666.66666666666
+            },
+            "orders": {
+              "p10": 1.0,
+              "p50": 2.0,
+              "p90": 3.0
+            },
+            "cost": {
+              "p10": 272000.0,
+              "p50": 520000.0,
+              "p90": 768000.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "p90": {
+          "policy": {
+            "pp": 1,
+            "sm": 3
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.6666666666666666,
+              "p50": 1.0,
+              "p90": 1.0
+            },
+            "shortage_months": {
+              "p10": 0.0,
+              "p50": 0.0,
+              "p90": 1.0
+            },
+            "avg_stock": {
+              "p10": 1.8333333333333333,
+              "p50": 2.1666666666666665,
+              "p90": 2.6666666666666665
+            },
+            "inventory_value": {
+              "p10": 73333.33333333333,
+              "p50": 86666.66666666666,
+              "p90": 106666.66666666666
+            },
+            "orders": {
+              "p10": 1.0,
+              "p50": 2.0,
+              "p90": 3.0
+            },
+            "cost": {
+              "p10": 272000.0,
+              "p50": 520000.0,
+              "p90": 768000.0
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": null
+        },
+        "optimized": {
+          "policy": {
+            "pp": 1,
+            "sm": 6
+          },
+          "metrics": {
+            "service": {
+              "p10": 0.6666666666666666,
+              "p50": 1.0,
+              "p90": 1.0
+            },
+            "shortage_months": {
+              "p10": 0.0,
+              "p50": 0.0,
+              "p90": 1.0
+            },
+            "avg_stock": {
+              "p10": 3.4916666666666667,
+              "p50": 4.25,
+              "p90": 5.416666666666667
+            },
+            "inventory_value": {
+              "p10": 139666.66666666666,
+              "p50": 170000.0,
+              "p90": 216666.6666666667
+            },
+            "orders": {
+              "p10": 1.0,
+              "p50": 1.0,
+              "p90": 2.0
+            },
+            "cost": {
+              "p10": 279266.664,
+              "p50": 288000.0,
+              "p90": 528066.667
+            },
+            "min_stock": 0,
+            "iterations": 50
+          },
+          "settings": {
+            "years": 2,
+            "lead_percentile": 50,
+            "extra_units": 0
+          }
+        },
+        "frontier": [
+          {
+            "policy": {
+              "pp": 1,
+              "sm": 6
+            },
+            "metrics": {
+              "service": {
+                "p10": 0.6666666666666666,
+                "p50": 1.0,
+                "p90": 1.0
+              },
+              "shortage_months": {
+                "p10": 0.0,
+                "p50": 0.0,
+                "p90": 1.0
+              },
+              "avg_stock": {
+                "p10": 3.4916666666666667,
+                "p50": 4.25,
+                "p90": 5.416666666666667
+              },
+              "inventory_value": {
+                "p10": 139666.66666666666,
+                "p50": 170000.0,
+                "p90": 216666.6666666667
+              },
+              "orders": {
+                "p10": 1.0,
+                "p50": 1.0,
+                "p90": 2.0
+              },
+              "cost": {
+                "p10": 279266.664,
+                "p50": 288000.0,
+                "p90": 528066.667
+              },
+              "min_stock": 0,
+              "iterations": 50
+            },
+            "settings": {
+              "years": 2,
+              "lead_percentile": 50,
+              "extra_units": 0
+            }
+          }
+        ],
+        "feasible": true,
+        "tradeoff": null,
+        "service_target": 0.9,
+        "requires_technical": false,
+        "warnings": []
+      },
+      "plan_actions": []
+    },
+    {
+      "code": "PART-D",
+      "forecast": null,
+      "risk": null,
+      "reference": null,
+      "proposal": null,
+      "action": "REVIEW_PLAN",
+      "due_on": "2027-06-12",
+      "priority": "MEDIUM",
+      "reason_codes": [
+        "PLAN_GAP"
+      ],
+      "requires_technical": false,
+      "simulation": null,
+      "plan_actions": [
+        {
+          "plan_id": "PLAN-FIXTURE-1",
+          "action": "ORDER",
+          "qty": 3,
+          "due_on": "2027-06-12",
+          "stock_reserved": 2,
+          "receipts_reserved": 0,
+          "linked_order_id": null
+        }
+      ]
+    },
+    {
+      "code": "PART-E",
+      "forecast": null,
+      "risk": null,
+      "reference": null,
+      "proposal": null,
+      "action": "NONE",
+      "due_on": null,
+      "priority": "LOW",
+      "reason_codes": [
+        "NO_PLAN_ACTION"
+      ],
+      "requires_technical": false,
+      "simulation": null,
+      "plan_actions": []
+    }
+  ]
+}
