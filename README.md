@@ -114,6 +114,10 @@ En una base nueva, espera `validated`, luego `imported` y finalmente `already_im
 
 La CLI usa las credenciales de PostgreSQL. Si prefieres cargar desde Postman, sigue la [guía del endpoint de importación](docs/WORKBOOK_IMPORT.md#carga-desde-la-api) para configurar el token administrativo temporal.
 
+## Documentación interactiva
+
+Con Compose en ejecución, abre [Swagger UI](http://localhost:8088/docs/) o consulta el [YAML de OpenAPI](http://localhost:8088/openapi.yaml). La imagen de Core incluye el visor y sirve el contrato del repositorio. Para probar rutas protegidas desde el visor, ejecuta primero `POST /api/v1/login` en la misma página para establecer la cookie.
+
 ## 3. Comprueba el flujo HTTP
 
 1. En Postman, envía `POST http://localhost:8088/api/v1/login` con `Content-Type: application/json` y el cuerpo `{"identifier":"bodega","password":"<tu contraseña>"}`.

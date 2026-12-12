@@ -24,6 +24,10 @@ server {
         proxy_pass http://$core_upstream;
     }
 
+    location ~ ^/(docs(/|$)|openapi\.yaml$) {
+        proxy_pass http://$core_upstream;
+    }
+
     location = /api/v1/login {
         client_max_body_size 4k;
         limit_req zone=refineryguard_login burst=12 nodelay;
