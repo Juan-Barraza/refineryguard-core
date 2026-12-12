@@ -4,11 +4,30 @@ import (
 	"net/http"
 
 	"github.com/Juan-Barraza/refineryguard-core/http/handlers"
+	"github.com/Juan-Barraza/refineryguard-core/internal/auth"
+	"github.com/Juan-Barraza/refineryguard-core/internal/inventory"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func New(workbookImport http.Handler) http.Handler {
+type Config struct {
+	Database       *pgxpool.Pool
+	Auth           *auth.Service
+	SecureCookie   bool
+	WorkbookImport http.Handler
+}
+
+func New(cfg Config) http.Handler {
 	mux := http.NewServeMux()
+	sessions := handlers.NewSessions(cfg.Auth, cfg.SecureCookie)
+	materials := handlers.Materials{Store: inventory.Materials{DB: cfg.Database}}
+
 	mux.HandleFunc("GET /healthz", handlers.Health)
-	mux.Handle("POST /api/v1/imports/workbook", workbookImport)
+	mux.HandleFunc("GET /readyz", handlers.Readiness(cfg.Database))
+	mux.HandleFunc("POST /api/v1/login", sessions.Login)
+	mux.HandleFunc("POST /api/v1/logout", sessions.Require("", sessions.Logout))
+	mux.HandleFunc("GET /api/v1/me", sessions.Require("", sessions.Me))
+	mux.HandleFunc("GET /api/v1/materials", sessions.Require(auth.MaterialRead, materials.List))
+	mux.HandleFunc("GET /api/v1/materials/{code}", sessions.Require(auth.MaterialRead, materials.Detail))
+	mux.Handle("POST /api/v1/imports/workbook", cfg.WorkbookImport)
 	return mux
 }
