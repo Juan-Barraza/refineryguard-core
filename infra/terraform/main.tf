@@ -53,6 +53,9 @@ locals {
     ANALYTICS_URL = "http://analytics.${aws_service_discovery_private_dns_namespace.this.name}:8001"
   })
   core_secrets = { DB_PASSWORD = module.secrets.arns["app-db-password"], ANALYTICS_TOKEN = module.secrets.arns["analytics-token"] }
+  api_secrets = merge(local.core_secrets, var.workbook_import_token_secret_arn == null ? {} : {
+    WORKBOOK_IMPORT_TOKEN = var.workbook_import_token_secret_arn
+  })
   desired      = var.start_services ? 2 : 0
   use_https    = var.certificate_arn != null && trimspace(var.certificate_arn) != ""
   use_hostname = var.api_hostname != null && trimspace(var.api_hostname) != ""
@@ -192,7 +195,6 @@ resource "aws_service_discovery_service" "analytics" {
       type = "A"
     }
   }
-  health_check_custom_config {}
 }
 module "analytics" {
   source         = "./modules/ecs"
@@ -231,8 +233,8 @@ module "core" {
     AUTH_COOKIE_SECURE = local.use_https ? "true" : "false"
     AUTH_WEB_ORIGIN    = var.web_origin == null ? "" : var.web_origin
   })
-  secrets     = local.core_secrets
-  secret_arns = toset(values(local.core_secrets))
+  secrets     = local.api_secrets
+  secret_arns = toset(values(local.api_secrets))
   depends_on  = [aws_lb_listener_rule.api, aws_vpc_security_group_ingress_rule.link]
 }
 module "worker" {

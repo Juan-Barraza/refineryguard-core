@@ -53,6 +53,15 @@ variable "app_db_password_secret_arn" {
     error_message = "Use a complete Secrets Manager ARN or omit this value."
   }
 }
+variable "workbook_import_token_secret_arn" {
+  type        = string
+  default     = null
+  description = "ARN del token de importación de Excel para Core. Omitir para desactivar la carga."
+  validation {
+    condition     = var.workbook_import_token_secret_arn == null || can(regex("^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:[^:]+$", var.workbook_import_token_secret_arn))
+    error_message = "Indica el ARN completo del secreto de importación o deja el valor sin definir."
+  }
+}
 variable "gemini_secret_arn" {
   type    = string
   default = null
