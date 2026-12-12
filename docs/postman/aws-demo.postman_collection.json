@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "RefineryGuard | AWS demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://refineryguard-1296187175.us-east-1.elb.amazonaws.com"
+    },
+    {
+      "key": "identifier",
+      "value": "adin"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "csrf_token",
+      "value": ""
+    },
+    {
+      "key": "material_code",
+      "value": ""
+    },
+    {
+      "key": "job_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "[\"csrf_token\",\"material_code\",\"job_id\"].forEach(k=>pm.collectionVariables.unset(k));",
+              "const password=pm.variables.get(\"password\");",
+              "if(!password) throw Error(\"Configura password en Postman\");",
+              "pm.variables.set(\"loginBody\",JSON.stringify({identifier:pm.variables.get(\"identifier\"),password}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "if(data.csrf_token) pm.collectionVariables.set(\"csrf_token\",data.csrf_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Mi perfil",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/me",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('Sesión activa',()=>pm.expect(data).to.be.an('object'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Materiales",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/materials",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"material_code\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "const items=data.items||[];",
+              "const m=items.find(m=>m.code==='DEMO-001')||items.find(m=>m.code==='MAT-018')||items.find(m=>m.policy && m.nominal_lead_days)||items[0];",
+              "if(m) pm.collectionVariables.set(\"material_code\",m.code);",
+              "pm.test(\"Hay materiales\",()=>pm.expect(items.length).to.be.above(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Iniciar análisis",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/analyses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf_token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"material_codes\": [\n    \"{{material_code}}\"\n  ],\n  \"horizon_months\": 12,\n  \"iterations\": 50,\n  \"seed\": 42,\n  \"mode\": \"OPERATING\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"job_id\");",
+              "if(!pm.variables.get('material_code')||!pm.variables.get('csrf_token')) throw Error(\"Ejecuta login y materiales primero\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+              "const data=pm.response.json();",
+              "if(data.job_id) pm.collectionVariables.set(\"job_id\",data.job_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Consultar resultado",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/jobs/{{job_id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.variables.get(\"job_id\")) throw Error(\"Primero inicia el análisis\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Trabajo sin fallo\",()=>pm.expect(data.status).not.to.equal(\"FAILED\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
